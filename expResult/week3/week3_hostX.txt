@@ -1,0 +1,266 @@
+3.2(6)
+16:12:45.995862 IP 192.168.1.11.58849 > 192.168.1.12.2030: Flags [S], seq 1173259709, win 29200, options [mss 1460,sackOK,TS val 443082 ecr 0,nop,wscale 7], length 0
+16:12:45.995924 IP 192.168.1.12.2030 > 192.168.1.11.58849: Flags [S.], seq 2191361000, ack 1173259710, win 28960, options [mss 1460,sackOK,TS val 416430 ecr 443082,nop,wscale 7], length 0
+16:12:45.996041 IP 192.168.1.11.58849 > 192.168.1.12.2030: Flags [.], ack 1, win 229, options [nop,nop,TS val 443082 ecr 416430], length 0
+16:12:45.996763 IP 192.168.1.12.2030 > 192.168.1.11.58849: Flags [P.], seq 1:28, ack 1, win 227, options [nop,nop,TS val 416431 ecr 443082], length 27
+16:12:45.996782 IP 192.168.1.12.2030 > 192.168.1.11.58849: Flags [F.], seq 28, ack 1, win 227, options [nop,nop,TS val 416431 ecr 443082], length 0
+16:12:45.996806 IP 192.168.1.11.58849 > 192.168.1.12.2030: Flags [.], ack 28, win 229, options [nop,nop,TS val 443083 ecr 416431], length 0
+16:12:45.996951 IP 192.168.1.11.58849 > 192.168.1.12.2030: Flags [F.], seq 1, ack 29, win 229, options [nop,nop,TS val 443083 ecr 416431], length 0
+16:12:45.996980 IP 192.168.1.12.2030 > 192.168.1.11.58849: Flags [.], ack 2, win 227, options [nop,nop,TS val 416431 ecr 443083], length 0
+16:12:51.008062 ARP, Request who-has 192.168.1.11 tell 192.168.1.12, length 46
+16:12:51.008102 ARP, Reply 192.168.1.11 is-at aa:bb:cc:10:20:30, length 46
+
+3.3(6)
+16:19:07.763446 IP 192.168.1.20.2040 > 192.168.1.12.2030: Flags [S], seq 1, win 8192, length 0
+16:19:07.763465 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+16:19:08.760185 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+16:19:09.760166 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+
+3.4(7)
+16:33:40.620911 IP 192.168.1.12.2030 > 192.168.1.11.58850: Flags [F.], seq 1, ack 2, win 227, options [nop,nop,TS val 730087 ecr 707980], length 0
+16:33:40.620958 IP 192.168.1.11.58850 > 192.168.1.12.2030: Flags [R], seq 2229736304, win 0, length 0
+16:33:45.632291 ARP, Request who-has 192.168.1.11 tell 192.168.1.12, length 46
+16:33:45.632335 ARP, Reply 192.168.1.11 is-at aa:bb:cc:10:20:30, length 46
+16:33:48.980921 IP 192.168.1.11.58851 > 192.168.1.12.2030: Flags [S], seq 438668619, win 29200, options [mss 1460,sackOK,TS val 758832 ecr 0,nop,wscale 7], length 0
+16:33:48.980940 IP 192.168.1.12.2030 > 192.168.1.11.58851: Flags [S.], seq 480122247, ack 438668620, win 28960, options [mss 1460,sackOK,TS val 732177 ecr 758832,nop,wscale 7], length 0
+16:33:48.981078 IP 192.168.1.11.58851 > 192.168.1.12.2030: Flags [.], ack 1, win 229, options [nop,nop,TS val 758832 ecr 732177], length 0
+16:33:53.985612 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:33:53.985646 ARP, Reply 192.168.1.12 is-at aa:bb:cc:77:88:99, length 46
+
+3.4(10)
+16:35:29.450308 IP 192.168.1.11.58851 > 192.168.1.12.2030: Flags [F.], seq 1, ack 1, win 229, options [nop,nop,TS val 783950 ecr 732177], length 0
+16:35:29.450422 IP 192.168.1.12.2030 > 192.168.1.11.58851: Flags [.], ack 2, win 227, options [nop,nop,TS val 757294 ecr 783950], length 0
+16:35:34.464367 ARP, Request who-has 192.168.1.11 tell 192.168.1.12, length 46
+16:35:34.464385 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:35:34.464387 ARP, Reply 192.168.1.11 is-at aa:bb:cc:10:20:30, length 46
+16:35:34.464388 ARP, Reply 192.168.1.12 is-at aa:bb:cc:77:88:99, length 46
+
+3.4(13)
+16:38:32.184382 IP 192.168.1.12.2030 > 192.168.1.11.58851: Flags [F.], seq 1, ack 2, win 227, options [nop,nop,TS val 802978 ecr 783950], length 0
+16:38:32.184425 IP 192.168.1.11.58851 > 192.168.1.12.2030: Flags [R], seq 438668621, win 0, length 0
+16:38:37.198255 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:38:37.198272 ARP, Reply 192.168.1.12 is-at aa:bb:cc:77:88:99, length 46
+
+3.5(1) Wireshark キャプチャ抜粋
+Ethernet II, Src: Fujitsu_13:a7:c1 (aa:bb:cc:10:20:31), Dst: Fujitsu_13:a7:c4 (aa:bb:cc:10:20:34)
+    Destination: Fujitsu_13:a7:c4 (aa:bb:cc:10:20:34)
+    Source: Fujitsu_13:a7:c1 (aa:bb:cc:10:20:31)
+    Type: IP (0x0800)
+Internet Protocol Version 4, Src: 192.168.1.11 (192.168.1.11), Dst: 192.168.1.12 (192.168.1.12)
+    Version: 4
+    Header Length: 20 bytes
+    Differentiated Services Field: 0x00 (DSCP 0x00: Default; ECN: 0x00: Not-ECT (Not ECN-Capable Transport))
+    Total Length: 60
+    Identification: 0x541e (21534)
+    Flags: 0x02 (Don't Fragment)
+    Fragment offset: 0
+    Time to live: 64
+    Protocol: TCP (6)
+    Header checksum: 0x6336 [validation disabled]
+    Source: 192.168.1.11 (192.168.1.11)
+    Destination: 192.168.1.12 (192.168.1.12)
+    [Source GeoIP: Unknown]
+    [Destination GeoIP: Unknown]
+Transmission Control Protocol, Src Port: 49285 (49285), Dst Port: 49143 (49143), Seq: 0, Len: 0
+    Source Port: 49285 (49285)
+    Destination Port: 49143 (49143)
+    [Stream index: 49142]
+    [TCP Segment Len: 0]
+    Sequence number: 0    (relative sequence number)
+    Acknowledgment number: 0
+    Header Length: 40 bytes
+    .... 0000 0000 0010 = Flags: 0x002 (SYN)
+    Window size value: 29200
+    [Calculated window size: 29200]
+    Checksum: 0x8b62 [validation disabled]
+    Urgent pointer: 0
+    Options: (20 bytes), Maximum segment size, SACK permitted, Timestamps, No-Operation (NOP), Window scale
+
+Ethernet II, Src: Fujitsu_13:a7:c4 (aa:bb:cc:10:20:34), Dst: Fujitsu_13:a7:c1 (aa:bb:cc:10:20:31)
+    Destination: Fujitsu_13:a7:c1 (aa:bb:cc:10:20:31)
+    Source: Fujitsu_13:a7:c4 (aa:bb:cc:10:20:34)
+    Type: IP (0x0800)
+    Padding: 000000000000
+Internet Protocol Version 4, Src: 192.168.1.12 (192.168.1.12), Dst: 192.168.1.11 (192.168.1.11)
+    Version: 4
+    Header Length: 20 bytes
+    Differentiated Services Field: 0x00 (DSCP 0x00: Default; ECN: 0x00: Not-ECT (Not ECN-Capable Transport))
+    Total Length: 40
+    Identification: 0x171e (5918)
+    Flags: 0x02 (Don't Fragment)
+    Fragment offset: 0
+    Time to live: 64
+    Protocol: TCP (6)
+    Header checksum: 0xa04a [validation disabled]
+    Source: 192.168.1.12 (192.168.1.12)
+    Destination: 192.168.1.11 (192.168.1.11)
+    [Source GeoIP: Unknown]
+    [Destination GeoIP: Unknown]
+Transmission Control Protocol, Src Port: 49143 (49143), Dst Port: 49285 (49285), Seq: 1, Ack: 1, Len: 0
+    Source Port: 49143 (49143)
+    Destination Port: 49285 (49285)
+    [Stream index: 49142]
+    [TCP Segment Len: 0]
+    Sequence number: 1    (relative sequence number)
+    Acknowledgment number: 1    (relative ack number)
+    Header Length: 20 bytes
+    .... 0000 0001 0100 = Flags: 0x014 (RST, ACK)
+    Window size value: 0
+    [Calculated window size: 0]
+    [Window size scaling factor: -2 (no window scaling used)]
+    Checksum: 0x0c3f [validation disabled]
+    Urgent pointer: 0
+    [SEQ/ACK analysis]
+
+3.6(11)
+16:44:04.985801 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 912835 ecr 864846], length 1
+16:44:05.186384 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 912886 ecr 864846], length 1
+16:44:05.390379 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 912937 ecr 864846], length 1
+16:44:05.798366 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 913039 ecr 864846], length 1
+16:44:06.614353 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 913243 ecr 864846], length 1
+16:44:08.250339 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 913652 ecr 864846], length 1
+16:44:09.994324 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:10.994308 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:11.522319 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 914470 ecr 864846], length 1
+16:44:11.994311 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:18.058238 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:19.058202 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:20.058213 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:24.594170 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:25.594131 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:26.594119 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:31.130083 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:32.130094 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:33.130045 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:37.666004 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:38.665976 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:39.665958 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:44.201902 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:45.201900 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:46.201928 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:50.737848 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:51.737825 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:52.737830 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:57.273786 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:58.273714 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:44:59.273745 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:03.809709 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:04.809688 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:05.809654 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:10.345626 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:11.345589 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:12.345569 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:16.881574 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:17.881519 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:18.881522 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:23.417475 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:24.417430 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:25.417425 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:29.953396 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:30.953378 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:31.953369 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:36.489311 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:37.489279 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:38.489235 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:43.025227 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:44.025202 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:45.025214 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:49.561159 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:50.561120 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:51.561124 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:56.097066 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:57.097075 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:45:58.097046 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:02.633009 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:03.632970 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:04.632938 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:09.168917 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:10.168869 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:11.168879 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:15.704846 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:16.704808 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:17.704804 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:22.240780 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:23.240677 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:24.240748 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:28.776711 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:29.776657 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:30.776674 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:35.312629 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:36.312583 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:37.312569 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:41.848544 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:42.848528 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:43.848510 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:48.384498 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:49.384428 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:50.384444 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:54.920377 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:55.920365 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:46:56.920338 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:01.456281 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:02.456303 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:03.456277 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:07.992243 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:08.992222 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:09.992205 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:14.528158 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:15.528131 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:16.528104 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:21.064054 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:22.064062 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:23.064032 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:27.599991 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:28.599950 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:29.599960 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:34.135945 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:35.135883 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:36.135906 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:40.671860 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:41.671806 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:42.671804 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:47.207759 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:48.207728 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:49.207730 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:53.743717 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:54.743661 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:47:55.743651 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:00.279609 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:01.279583 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:02.279545 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:06.815539 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:07.815487 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:08.815504 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:13.351477 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:14.351427 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:15.351433 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:48:19.887385 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+
+3.6(8)
+16:51:33.456531 IP 192.168.1.12 > 224.0.0.22: igmp v3 report, 1 group record(s)
+16:51:33.550601 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [2q] PTR (QM)? _ipps._tcp.local. PTR (QM)? _ipp._tcp.local. (45)
+16:51:33.577109 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [4q] [7n] ANY (QM)? 5.2.7.a.3.1.e.f.f.f.2.b.f.7.6.e.0.0.0.0.0.0.0.0.0.0.0.0.0.8.e.f.ip6.arpa. ANY (QM)? sample-hostA.local. ANY (QM)? 12.1.168.192.in-addr.arpa. ANY (QM)? sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local. (338)
+16:51:33.577143 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 2/0/0 PTR _workstation._tcp.local., PTR sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local. (125)
+16:51:33.744554 IP 192.168.1.12 > 224.0.0.22: igmp v3 report, 1 group record(s)
+16:51:33.827715 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [4q] [7n] ANY (QM)? 5.2.7.a.3.1.e.f.f.f.2.b.f.7.6.e.0.0.0.0.0.0.0.0.0.0.0.0.0.8.e.f.ip6.arpa. ANY (QM)? sample-hostA.local. ANY (QM)? 12.1.168.192.in-addr.arpa. ANY (QM)? sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local. (338)
+16:51:34.078096 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [4q] [7n] ANY (QM)? 5.2.7.a.3.1.e.f.f.f.2.b.f.7.6.e.0.0.0.0.0.0.0.0.0.0.0.0.0.8.e.f.ip6.arpa. ANY (QM)? sample-hostA.local. ANY (QM)? 12.1.168.192.in-addr.arpa. ANY (QM)? sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local. (338)
+16:51:34.278375 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 7/0/0 (Cache flush) PTR sample-hostA.local., (Cache flush) A 192.168.1.12, (Cache flush) PTR sample-hostA.local., (Cache flush) HINFO, (Cache flush) SRV sample-hostA.local.:9 0 0, (Cache flush) TXT "", (Cache flush) AAAA fe80::e67f:b2ff:fe13:a725 (314)
+16:51:34.551103 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [2q] PTR (QM)? _ipps._tcp.local. PTR (QM)? _ipp._tcp.local. (45)
+16:51:34.654975 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 2/0/0 PTR _workstation._tcp.local., PTR sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local. (125)
+16:51:35.355558 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 7/0/0 (Cache flush) PTR sample-hostA.local., (Cache flush) A 192.168.1.12, (Cache flush) PTR sample-hostA.local., (Cache flush) HINFO, (Cache flush) SRV sample-hostA.local.:9 0 0, (Cache flush) TXT "", (Cache flush) AAAA fe80::e67f:b2ff:fe13:a725 (314)
+16:51:35.965055 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:51:35.965101 ARP, Reply 192.168.1.12 is-at aa:bb:cc:77:88:99, length 46
+16:51:35.965227 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 188:189, ack 442, win 229, options [nop,nop,TS val 1025582 ecr 864846], length 1
+16:51:35.965744 IP 192.168.1.12.23 > 192.168.1.11.32977: Flags [P.], seq 442:443, ack 189, win 227, options [nop,nop,TS val 998923 ecr 1025582], length 1
+16:51:35.965804 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], seq 189:205, ack 443, win 229, options [nop,nop,TS val 1025582 ecr 998923], length 16
+16:51:35.967364 IP 192.168.1.12.23 > 192.168.1.11.32977: Flags [P.], seq 443:491, ack 205, win 227, options [nop,nop,TS val 998923 ecr 1025582], length 48
+16:51:36.005016 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [.], ack 491, win 229, options [nop,nop,TS val 1025592 ecr 998923], length 0
+16:51:36.552437 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [2q] PTR (QM)? _ipps._tcp.local. PTR (QM)? _ipp._tcp.local. (45)
+16:51:36.731421 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 6/0/0 PTR _workstation._tcp.local., PTR sample-hostA [aa:bb:cc:77:88:99]._workstation._tcp.local., (Cache flush) TXT "", (Cache flush) SRV sample-hostA.local.:9 0 0, (Cache flush) AAAA fe80::e67f:b2ff:fe13:a725, (Cache flush) A 192.168.1.12 (221)
+16:51:37.431971 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 7/0/0 (Cache flush) PTR sample-hostA.local., (Cache flush) A 192.168.1.12, (Cache flush) PTR sample-hostA.local., (Cache flush) HINFO, (Cache flush) SRV sample-hostA.local.:9 0 0, (Cache flush) TXT "", (Cache flush) AAAA fe80::e67f:b2ff:fe13:a725 (314)
+16:51:40.555768 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0 [2q] PTR (QM)? _ipps._tcp.local. PTR (QM)? _ipp._tcp.local. (45)
+16:51:40.976552 ARP, Request who-has 192.168.1.11 tell 192.168.1.12, length 46
+16:51:40.976586 ARP, Reply 192.168.1.11 is-at aa:bb:cc:10:20:30, length 46
+
+
+

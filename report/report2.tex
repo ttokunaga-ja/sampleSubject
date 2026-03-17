@@ -1,0 +1,777 @@
+\documentclass[a4paper,11pt]{ujarticle}
+\usepackage[top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{url}
+\usepackage{here}
+\usepackage{framed}
+
+\begin{document}
+
+%--------------------------------------------------
+% 表紙
+%--------------------------------------------------
+\begin{titlepage}
+  \begin{center}
+    {\Large Sample Lecxture (Sample Group)}\\[6mm]
+    {\LARGE  Sample Lecxture Report (Part 2)}\\[20mm]
+
+    {\large
+      Sample University Sample Faculty\\[3mm]
+      学籍番号 : 00000000\\[3mm]
+      氏名 : Sample Author\\[15mm]
+      提出日：Sanitized Date
+    }
+
+  \end{center}
+\end{titlepage}
+
+\setcounter{page}{1}
+%==================================================
+\section*{第5章 ルーティング実験}
+
+\subsection*{5.1 静的経路}
+
+\subsubsection*{(1) 手順 (23)(24) において，\texttt{traceroute} の結果}
+
+\subsubsection*{実験結果}
+ホスト A（192.168.10.2）からホスト B（192.168.11.2），およびホスト B からホスト A に対して \texttt{traceroute --mtu} を実行した．結果の抜粋を以下に示す．
+\begin{framed}\begin{verbatim}
+# 5.1(23) host A -> host B
+$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.873 ms F=1500  0.860 ms  0.863 ms
+ 2  192.168.1.254 (192.168.1.254)  1.272 ms  1.249 ms  1.206 ms
+ 3  192.168.11.2 (192.168.11.2)  2.446 ms  2.364 ms  2.416 ms
+
+# 5.1(24) host B -> host A
+$ traceroute to 192.168.10.2 (192.168.10.2)
+traceroute to 192.168.10.2 (192.168.10.2), 30 hops max, 65000 byte packets
+ 1  192.168.11.1 (192.168.11.1)  0.841 ms F=1500  0.827 ms  0.820 ms
+ 2  192.168.1.1 (192.168.1.1)  1.204 ms  1.220 ms  1.229 ms
+ 3  192.168.10.2 (192.168.10.2)  2.167 ms *  2.157 ms
+\end{verbatim}\end{framed}
+いずれも 3 ホップで到達し，中間のホップとして 192.168.10.1 / 192.168.11.1（各ネットワーク側のルータ）と，ネットワーク間接続に用いられる 192.168.1.0/24 上のルータ（192.168.1.254 または 192.168.1.1）が観測された．
+
+\subsubsection*{考察}
+静的経路設定により，直接接続されていないネットワーク（192.168.10.0/24 と 192.168.11.0/24）間の転送は，いったん 192.168.1.0/24 を介して隣接ルータへ転送される．\texttt{traceroute} は TTL を 1 ずつ増やした UDP（または ICMP）を送信し，各ホップから ICMP Time Exceeded を受け取るため，経路上のルータが順に表示される．
+
+%--------------------------------------------------
+\subsubsection*{(2) 手順 (25) において，\texttt{ip} による経路情報}
+
+\subsubsection*{実験結果}
+ルータ Q およびルータ R において \texttt{ip route} を確認した．抜粋を以下に示す．
+\begin{framed}\begin{verbatim}
+# ルータ Q (192.168.1.254)
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.10.0/24 via 192.168.1.1 dev eth1
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+
+# ルータ R (192.168.1.1)
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1
+192.168.11.0/24 via 192.168.1.254 dev eth1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+両ルータとも，直結ネットワークは ``dev ethX'' として直接接続（connected route）で登録されている．一方，直結していないネットワークに対しては，次ホップ（via 192.168.1.1 や via 192.168.1.254）が設定され，隣接ルータへ転送することで到達可能となる．このように静的経路では管理者が経路を明示的に設定するため，構成が単純な一方，障害時の迂回や構成変更への追従は自動では行われない．
+
+%==================================================
+\subsection*{5.2 OSPF}
+
+\subsubsection*{(3) 手順 (8) において，OSPF 設定後に観測したパケット}
+
+\subsubsection*{実験結果}
+観測用ホスト X でパケットを観測したところ，OSPFv2 の Hello が定期的に送信されていた．
+\begin{framed}\begin{verbatim}
+16:47:03.083032 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:03.097753 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:13.083174 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:13.097744 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:23.083223 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:23.097750 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+OSPF では，隣接ルータの発見と死活監視のために Hello パケットをマルチキャスト（224.0.0.5）へ定期送信する．Hello を受信し，パラメータ（エリア番号等）が一致すると隣接関係が形成され，その後に LSDB 同期（DB Description / LS Request / LS Update / LS Ack）へ進む．
+
+%--------------------------------------------------
+\subsubsection*{(4) 手順 (10)(11) において，\texttt{traceroute} の結果}
+
+\subsubsection*{実験結果}
+OSPF 設定後に実施した \texttt{traceroute} の結果（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+# 5.2(10) host A -> host B
+$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.894 ms F=1500  0.870 ms  0.875 ms
+ 2  192.168.1.254 (192.168.1.254)  1.270 ms  1.199 ms  1.242 ms
+ 3  192.168.11.2 (192.168.11.2)  2.448 ms  2.422 ms  2.410 ms
+
+# 5.2(11) host B -> host A
+$ traceroute to 192.168.10.2 (192.168.10.2)
+traceroute to 192.168.10.2 (192.168.10.2), 30 hops max, 65000 byte packets
+ 1  192.168.11.1 (192.168.11.1)  0.839 ms F=1500  0.817 ms  0.815 ms
+ 2  192.168.1.1 (192.168.1.1)  1.192 ms  1.202 ms  1.282 ms
+ 3  192.168.10.2 (192.168.10.2)  2.213 ms  2.155 ms  2.066 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+結果のホップ構造は静的経路の場合と同様だが，OSPF により経路は自動的に学習される．特に，OSPF はコストに基づき最短経路木（SPF）を計算するため，リンクのコストやエリア構成に応じて，最終的な次ホップが決まる．
+
+%--------------------------------------------------
+\subsubsection*{(5) 手順 (12) において，\texttt{ip} による経路情報}
+
+\subsubsection*{実験結果}
+OSPF 設定後の \texttt{ip route} では，学習経路が ``proto zebra'' として登録されていることを確認した（抜粋）．
+\begin{framed}\begin{verbatim}
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.10.0/24 via 192.168.1.1 dev eth1  proto zebra  metric 20
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+OSPF の学習経路は，経路プロトコルのデーモン（本環境では FRRouting/Quagga 系の zebra）がカーネルのルーティングテーブルへ注入するため，``proto zebra'' として見える．また，``metric'' は OSPF のコスト（経路選択指標）に対応しており，複数経路がある場合はコストが低い方が優先される．
+
+%--------------------------------------------------
+\subsubsection*{(6) 手順 (13) において，OSPF のリンクステート情報（LSDB）}
+
+\subsubsection*{実験結果}
+            	\texttt{show ip ospf database} により LSDB を確認した（抜粋）．
+\begin{framed}\begin{verbatim}
+ospfd> show ip ospf database
+
+       OSPF Router with ID (192.168.1.254)
+
+                Router Link States (Area 0.0.0.0)
+Link ID         ADV Router      Age  Seq#       CkSum  Link count
+192.168.1.1     192.168.1.1      361 0x80000005 0x6039 1
+192.168.1.254   192.168.1.254    361 0x80000002 0x6a38 1
+
+      Net Link States (Area 0.0.0.0)
+Link ID         ADV Router      Age  Seq#       CkSum
+192.168.1.254   192.168.1.254    361 0x80000001 0x8e24
+
+      Summary Link States (Area 0.0.0.0)
+Link ID         ADV Router      Age  Seq#       CkSum  Route
+192.168.10.0    192.168.1.1      413 0x80000001 0x96dd 192.168.10.0/24
+192.168.11.0    192.168.1.254    370 0x80000001 0x97dd 192.168.11.0/24
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+LSDB には，エリア内のルータ（Router LSA）やネットワーク（Network LSA），他エリア宛のサマリ（Summary LSA）などが格納される．ABR（Area Border Router）は複数エリアに属するため，その境界をまたぐ経路情報を Summary LSA として生成・配布し，他エリアへの到達性を表現する．この仕組みにより，OSPF は全体のトポロジ情報から各ルータが同じ最短経路木を計算し，整合的な経路表を構成できる．
+
+%==================================================
+\subsection*{5.3 リンク切断と復帰}
+
+\subsubsection*{(7) 手順 (3)(7) において，\texttt{ping} の結果}
+
+\subsubsection*{実験結果}
+リンク切断中（手順 (3)）と復帰後（手順 (7)）の \texttt{ping} 結果を示す．
+\begin{framed}\begin{verbatim}
+# 5.3(3)
+$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+# 5.3(7)
+$ ping -c 1 192.168.11.2
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.59 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.590/1.590/1.590/0.000 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+リンク切断により，OSPF が形成していた隣接関係が失われ，該当リンクを通る経路が無効化された結果，到達できず 100\% loss となった．復帰後は Hello 交換から隣接関係の再確立，LSDB 同期，経路再計算が行われ，疎通が回復したと考えられる．
+
+%--------------------------------------------------
+\subsubsection*{(8) 手順 (1)(4)(8) において，\texttt{ip} による経路情報}
+
+\subsubsection*{実験結果}
+ルータ Q の \texttt{ip route} の変化（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+# 5.3(1) (切断前)
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.10.0/24 via 192.168.1.1 dev eth1  proto zebra  metric 20
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+
+# 5.3(4) (切断後)
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+
+# 5.3(8) (復帰後)
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.10.0/24 via 192.168.1.1 dev eth1  proto zebra  metric 20
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+OSPF の経路は，隣接関係が失われると LSDB 更新によって撤去され，結果としてカーネルの経路表からも削除される．復帰後は再度 LSDB が同期され，SPF 計算の結果として学習経路が復活する．
+
+%--------------------------------------------------
+\subsubsection*{(9) 手順 (6) において，ケーブルを戻した際に観測したパケット}
+
+\subsubsection*{実験結果}
+復帰時の観測では，OSPF の DB Description や LS-Update 等が確認できた（抜粋）．
+\begin{framed}\begin{verbatim}
+16:59:53.099017 IP 192.168.1.254 > 192.168.1.1: OSPFv2, Database Description, length 32
+16:59:53.099440 ARP, Request who-has 192.168.1.254 tell 192.168.1.1, length 46
+16:59:53.099552 ARP, Reply 192.168.1.254 is-at aa:bb:cc:dd:ee:ff, length 46
+16:59:53.099719 IP 192.168.1.1 > 192.168.1.254: OSPFv2, Database Description, length 132
+16:59:53.100476 IP 192.168.1.1 > 192.168.1.254: OSPFv2, LS-Request, length 36
+16:59:53.101174 IP 192.168.1.1 > 224.0.0.5: OSPFv2, LS-Update, length 96
+16:59:53.117809 IP 192.168.1.254 > 224.0.0.5: OSPFv2, LS-Ack, length 64
+17:00:03.093338 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+17:00:03.098577 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+復帰後に Hello のみならず DB Description / LS-Request / LS-Update / LS-Ack が観測されることから，単に隣接確認するだけでなく，LSDB を同期し直して経路計算に必要なトポロジ情報を再構築していることが分かる．
+
+%==================================================
+\subsection*{5.4 冗長経路}
+
+\subsubsection*{(10) 手順 (6)(7) において，\texttt{traceroute} の結果}
+
+\subsubsection*{実験結果}
+冗長構成時の \texttt{traceroute} を示す（抜粋）．
+\begin{framed}\begin{verbatim}
+# 5.4(6) host A -> host B
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.904 ms F=1500  0.877 ms  0.882 ms
+ 2  192.168.1.254 (192.168.1.254)  1.274 ms  1.276 ms  1.251 ms
+ 3  192.168.11.2 (192.168.11.2)  2.224 ms  2.440 ms  2.433 ms
+
+# 5.4(7) host B -> host A
+traceroute to 192.168.10.2 (192.168.10.2), 30 hops max, 65000 byte packets
+ 1  192.168.11.1 (192.168.11.1)  0.869 ms F=1500  0.792 ms  0.905 ms
+ 2  192.168.1.1 (192.168.1.1)  1.289 ms  1.304 ms  1.393 ms
+ 3  192.168.10.2 (192.168.10.2)  2.211 ms  2.203 ms  2.145 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+通常時は，コストが低い（あるいは優先度が高い）経路が選択され，192.168.1.0/24 側のリンクを通る経路が選ばれていることが分かる．
+
+%--------------------------------------------------
+\subsubsection*{(11) 手順 (8) において，\texttt{ip} による経路情報}
+
+\subsubsection*{実験結果}
+ルータ Q の経路表（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.254
+192.168.10.0/24 via 192.168.1.1 dev eth1  proto zebra  metric 20
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+冗長リンクとして 192.168.2.0/24 が追加されているが，192.168.10.0/24 宛は依然として 192.168.1.1 への経路（metric 20）が選択されている．これは，OSPF のコスト（または設定されたメトリック）の観点で 192.168.1.0/24 側が優先されているためである．
+
+%--------------------------------------------------
+\subsubsection*{(12) 手順 (11) において，ルータ R の eth1 のケーブルを抜いた際の \texttt{ping} の結果}
+
+\subsubsection*{実験結果}
+ケーブル抜線時の \texttt{ping} は成功した（抜粋）．
+\begin{framed}\begin{verbatim}
+$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.54 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.545/1.545/1.545/0.000 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+冗長経路が存在するため，主リンク（R の eth1 側）に障害が発生しても，代替リンク（192.168.2.0/24 側）へ経路が切り替わり，通信が継続できる．
+
+%--------------------------------------------------
+\subsubsection*{(13) 手順 (12)(13) において，ケーブル抜線時の \texttt{traceroute} の結果と (6)(7) との違い}
+
+\subsubsection*{実験結果}
+ケーブル抜線時の \texttt{traceroute} では，中間ホップが 192.168.2.0/24 側へ切り替わった．
+\begin{framed}\begin{verbatim}
+# 5.4(12) host A -> host B
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.892 ms F=1500  0.868 ms  0.881 ms
+ 2  192.168.2.254 (192.168.2.254)  1.225 ms  1.281 ms  1.240 ms
+ 3  192.168.11.2 (192.168.11.2)  2.446 ms  2.383 ms  2.439 ms
+
+# 5.4(13) host B -> host A
+traceroute to 192.168.10.2 (192.168.10.2), 30 hops max, 65000 byte packets
+ 1  192.168.11.1 (192.168.11.1)  0.869 ms F=1500  0.802 ms  0.882 ms
+ 2  192.168.2.1 (192.168.2.1)  1.289 ms  1.391 ms  1.260 ms
+ 3  192.168.10.2 (192.168.10.2)  2.223 ms  2.213 ms  2.201 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+通常時（(6)(7)）は 192.168.1.0/24 のルータを経由していたが，抜線によりそのリンクの到達性が失われたため，OSPF が再計算を行い，次善の経路として 192.168.2.0/24 側のリンクを用いるようになった．\texttt{traceroute} の 2 ホップ目が 192.168.1.254/1.1 から 192.168.2.254/2.1 に変化したことが，経路切替の直接的な証拠である．
+
+%--------------------------------------------------
+\subsubsection*{(14) 手順 (14) において，ケーブル抜線時の \texttt{ip} による経路情報と (8) との差}
+
+\subsubsection*{実験結果}
+抜線後のルータ Q の経路表（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.254
+192.168.10.0/24 via 192.168.2.1 dev eth2  proto zebra  metric 30
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+(8) では 192.168.10.0/24 宛が ``via 192.168.1.1 dev eth1 metric 20'' であったのに対し，抜線後は ``via 192.168.2.1 dev eth2 metric 30'' に置き換わっている．これは，主経路が喪失したため代替経路が選択されたこと，また代替経路のコストが高い（metric 30）設定であることを意味する．
+
+%--------------------------------------------------
+\subsubsection*{(15) 手順 (16) において，ケーブルを戻した際の \texttt{ping} の結果}
+
+\subsubsection*{実験結果}
+ケーブル復帰後の \texttt{ping} は成功した．
+\begin{framed}\begin{verbatim}
+$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.14 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.144/1.144/1.144/0.000 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+リンク復帰により，OSPF が再度隣接関係を確立し，主経路が復活したため疎通が維持された．
+
+%--------------------------------------------------
+\subsubsection*{(16) 手順 (17)(18) において，ケーブル復帰時の \texttt{traceroute} の結果と (6)(7)(12)(13) との差}
+
+\subsubsection*{実験結果}
+ケーブル復帰後の \texttt{traceroute}（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+# 5.4(17) host A -> host B
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.888 ms F=1500  0.882 ms  0.823 ms
+ 2  192.168.1.254 (192.168.1.254)  1.299 ms  1.182 ms  1.298 ms
+ 3  192.168.11.2 (192.168.11.2)  2.406 ms  2.451 ms  2.336 ms
+
+# 5.4(18) host B -> host A
+ 1  192.168.11.1 (192.168.11.1)  0.897 ms F=1500  0.847 ms  0.811 ms
+ 2  192.168.1.1 (192.168.1.1)  1.248 ms  1.196 ms  1.230 ms
+ 3  192.168.10.2 (192.168.10.2)  2.127 ms  2.284 ms  2.262 ms
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+抜線時（(12)(13)）は 192.168.2.0/24 経由だったが，復帰後は再び 192.168.1.0/24 経由へ戻っている．通常時（(6)(7)）と同じ経路へ回帰していることから，OSPF のコスト設計により 192.168.1.0/24 側が優先経路であることが確認できる．
+
+%--------------------------------------------------
+\subsubsection*{(17) 手順 (19) において，ケーブル復帰時の \texttt{ip} による経路情報と (8)(14) との差}
+
+\subsubsection*{実験結果}
+復帰後のルータ Q の経路表（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.254
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.254
+192.168.10.0/24 via 192.168.1.1 dev eth1  proto zebra  metric 20
+192.168.11.0/24 dev eth0  proto kernel  scope link  src 192.168.11.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+(14) では代替経路（metric 30）が選択されていたが，復帰後は (8) と同様に主経路（metric 20）に戻っている．冗長構成では「常時は低コスト経路を利用し，障害時のみ高コスト経路へフェイルオーバする」という設計が自然であり，本実験結果はそれを反映している．
+
+%--------------------------------------------------
+\subsubsection*{(18) 実験を通して得られた知見}
+静的経路では管理者が明示的に経路を設定するため，経路制御は理解しやすいが，障害対応や変更追従は手動になる．一方，OSPF のようなリンクステート型ルーティングでは，Hello による隣接形成，LSDB 同期，SPF 計算により経路が自動的に収束する．さらに冗長リンクを用意し，コスト設計を行うことで，通常時の最短経路利用と障害時の自動迂回（フェイルオーバ）を両立できることを確認できた．
+
+%==================================================
+\section*{第6章 アプリケーション通信実験}
+
+\subsection*{6.1 HTTP通信}
+
+\subsubsection*{(1) 手順 (5) において観測した通信内容}
+
+\subsubsection*{実験結果}
+ブラウザから \url{http://192.168.1.20/~sampleuser/index.html} にアクセスした際の通信内容（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/index.html HTTP/1.1
+Host: 192.168.1.20
+HTTP/1.1 200 OK
+ETag: "c4-646aaff57016b-gzip"
+Content-Type: text/html
+
+GET /favicon.ico HTTP/1.1
+Host: 192.168.1.20
+HTTP/1.1 404 Not Found
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+最初に HTML（\texttt{index.html}）が 200 OK で取得され，その後ブラウザが追加リソース（\texttt{favicon.ico}）を要求するが，サーバ側に該当ファイルが無いため 404 Not Found となる．このように，ページ表示は 1 回の HTTP 要求だけで終わらず，HTML に含まれる参照やブラウザ既定のリソース取得が追加で発生する．
+
+%--------------------------------------------------
+\subsubsection*{(2) 手順 (8) において観測した通信内容}
+
+\subsubsection*{実験結果}
+サーバ側の待受ポートを 8888 に変更した後に，従来通り 80 番ポート（\url{http://192.168.1.20/~sampleuser/index.html}）へアクセスしたところ，ブラウザ上は応答が得られず，HTTP レスポンスは観測できなかった（反応なし）．
+
+\subsubsection*{考察}
+Apache が 80 番を待ち受けなくなっているため，クライアントは TCP 接続を確立できない（または接続先が存在せず失敗する）．その結果，HTTP リクエスト/レスポンス以前の段階で通信が成立しない．
+
+%--------------------------------------------------
+\subsubsection*{(3) 手順 (9) において観測した通信内容}
+
+\subsubsection*{実験結果}
+8888 番ポートを明示してアクセスした際の通信内容（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/index.html HTTP/1.1
+Host: 192.168.1.20:8888
+HTTP/1.1 200 OK
+ETag: "c4-646aaff57016b-gzip"
+Content-Type: text/html
+
+GET /favicon.ico HTTP/1.1
+Host: 192.168.1.20:8888
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=iso-8859-1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+URL にポート番号を含めると，クライアントの宛先ポートが 8888 に切り替わり，サーバの待受設定と一致するため通信が成立する．
+
+%--------------------------------------------------
+\subsubsection*{(4) 手順 (12) において観測した通信内容}
+
+\subsubsection*{実験結果}
+        	\texttt{index.html} を \texttt{indexnew.html} に改名した後，旧 URL にアクセスすると 404 が返った．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/index.html HTTP/1.1
+Host: 192.168.1.20
+If-Modified-Since: Wed, 24 Dec 2025 04:21:42 GMT
+If-None-Match: "c4-646aaff57016b-gzip"
+HTTP/1.1 404 Not Found
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+リソースがサーバ上に存在しないため 404 Not Found となる．また，ブラウザキャッシュが残っている場合，条件付き GET（If-Modified-Since / If-None-Match）が送られることがあり，サーバは ``存在しない'' ことを優先して 404 を返す．
+
+%--------------------------------------------------
+\subsubsection*{(5) 手順 (13) において観測した通信内容}
+
+\subsubsection*{実験結果}
+        	\texttt{index.html} を \texttt{indexnew.html} に改名した後，旧 URL にアクセスすると 404 が返った．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/indexnew.html HTTP/1.1
+Host: 192.168.1.20
+HTTP/1.1 200 OK
+ETag: "c4-6099c96c25a8b-gzip"
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+URL とサーバ上のファイル名が一致したことで，HTTP 200 OK で正常に取得できた．
+
+%==================================================
+\subsection*{6.2 キャッシュ}
+
+\subsubsection*{(6) 手順 (3) において観測した通信内容}
+
+\subsubsection*{実験結果}
+            	\texttt{image.html} 取得後の画像要求の順序（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+ETag: "247df-642d265223038"
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+初回アクセス時はクライアント側にキャッシュが無いため，サーバへ通常の GET を行い，サーバはコンテンツ識別子として ETag を返す．以降の再要求時に If-None-Match として提示することで，変更有無の検証（revalidation）が可能になる．
+
+%--------------------------------------------------
+\subsubsection*{(7) 手順 (4) において観測した通信内容}
+
+\subsubsection*{実験結果}
+キャッシュがある状態で再読込すると，リクエストに If-Modified-Since と If-None-Match が付与された．
+\begin{framed}\begin{verbatim}
+If-Modified-Since: Wed, 05 Nov 2025 05:16:51 GMT
+If-None-Match: "105-642d20e5685dd-gzip"
+ETag: "247df-642d265223038"
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+If-Modified-Since は ``指定時刻以降に更新があった場合のみ転送'' を意図し，If-None-Match は ``ETag が変わった場合のみ転送'' を意図する．サーバ側で更新が無ければ，通常は 304 Not Modified となり，実体転送を省略できる（キャッシュ利用）．
+
+%--------------------------------------------------
+\subsubsection*{(8) 手順 (6) において観察した結果}
+
+\subsubsection*{実験結果}
+画像の更新日時を変更（\texttt{touch}）した後のアクセスでは，画像の ETag が変化していた．また，pcap から抽出した HTTP 文字列では以下のように確認できた．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/sample01.jpeg HTTP/1.1
+If-None-Match: "247df-642d265223038"
+HTTP/1.1 200 OK
+ETag: "247df-646ab7fb88b83"
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+ファイルの更新時刻が変化すると，サーバ側の ETag が更新され，クライアントが持つ ETag と不一致になる．その結果，サーバは ``変更あり'' と判断し，304 ではなく 200 OK と実体を返してキャッシュを更新させる．
+
+%==================================================
+\subsection*{6.3 画像転送順序}
+
+\subsubsection*{(9) 手順 (3) において観測した通信内容}
+
+\subsubsection*{実験結果}
+            	\texttt{image.html} 取得後の画像要求の順序（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/small.jpeg HTTP/1.1
+GET /~sampleuser/big01.jpeg HTTP/1.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+HTML 内の img タグ記述順が，ブラウザの取得順序に反映されるため，small → big01 の順で要求が送られたと考えられる．
+
+%--------------------------------------------------
+\subsubsection*{(10) 手順 (6) において観察した結果}
+
+\subsubsection*{実験結果}
+img タグの順序を入れ替えると，要求順序も逆転した．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/big01.jpeg HTTP/1.1
+GET /~sampleuser/small.jpeg HTTP/1.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+ブラウザは HTML を上から解釈し，参照先を順次要求するため，タグの順序変更がそのまま転送順序に表れる．
+
+%--------------------------------------------------
+\subsubsection*{(11) 手順 (9) において観察した結果}
+
+\subsubsection*{実験結果}
+複数画像を並べた場合の要求順序（抜粋）を示す．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/big01.jpeg HTTP/1.1
+GET /~sampleuser/big02.jpeg HTTP/1.1
+GET /~sampleuser/big03.jpeg HTTP/1.1
+GET /~sampleuser/big04.jpeg HTTP/1.1
+GET /~sampleuser/big05.jpeg HTTP/1.1
+GET /~sampleuser/small.jpeg HTTP/1.1
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+記述順に従って big01〜big05 の後に small が取得されており，転送順序は HTML の構造に依存することが確認できた．
+
+%==================================================
+\subsection*{6.4 POSTメソッド}
+
+\subsubsection*{(12) 手順 (3) において観測した通信内容}
+
+\subsubsection*{実験結果}
+フォーム送信前後の通信を確認すると，まず \texttt{post.html} を GET で取得し，送信時に \texttt{post.php} へ POST が行われていた（抜粋）．
+\begin{framed}\begin{verbatim}
+GET /~sampleuser/post.html HTTP/1.1
+HTTP/1.1 200 OK
+
+POST /post.php HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+HTTP/1.1 200 OK
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+GET はリソース取得（HTML 表示）に用いられ，POST はフォーム入力（name=...）をリクエストボディとして送信するために用いられる．HTTP 上では，メソッドと URI が異なるだけでなく，POST では Content-Type 等によりボディ形式が指定される点が特徴である．
+
+%--------------------------------------------------
+\subsubsection*{(13) 実験を通して得られた知見}
+HTTP では，URL のポート番号やパスの違いがそのまま通信成立可否（接続先）やステータスコード（200/404）として現れる．また，キャッシュ制御では ETag と条件付き GET により，変更が無い場合の転送量削減が可能であることを確認した．さらに，複数リソースの取得順序は HTML の記述順と密接に関係し，POST はアプリケーションデータ送信の基本手段として働くことが分かった．
+
+%==================================================
+\section*{第7章 動画配信実験}
+
+\subsection*{7.2 動画配信のトラフィック}
+
+\subsubsection*{(1) 手順 (5) において観測したパケット，配信動画の様子，ポートの状態}
+
+\subsubsection*{実験結果}
+ホスト A ではサーバ S（192.168.1.20）の 8080 番ポートとの TCP 接続が確立していた．また，動画は乱れなく再生できたが遅延が確認された．
+\begin{framed}\begin{verbatim}
+# host A (netstat 抜粋)
+TCP  192.168.1.11:49421  192.168.1.20:8080  ESTABLISHED
+
+# 観察メモ
+乱れなし、約11秒遅れ
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+TCP の ESTABLISHED は 3-way handshake が完了し，アプリケーションデータ転送が可能であることを示す．動画の遅延はバッファリングやネットワーク・サーバ処理遅延の影響が考えられる．
+
+%--------------------------------------------------
+\subsubsection*{(2) 手順 (6) において観測した L2SW-Q の出力パケット数}
+
+\subsubsection*{実験結果}
+L2SW-Q における出力パケット数を表\ref{tab:7-2-6}に示す．
+\begin{table}[H]
+  \centering
+  \caption{7.2 手順(6): L2SW-Q 出力パケット数（ホストAのみ受信時）}
+  \label{tab:7-2-6}
+  \begin{tabular}{|c|l|r|}
+    \hline
+    Port & 接続先 & Transmit Packet（パケット数）\\
+    \hline
+  01 & ホスト A & 15\\
+    02 & -- & 0\\
+    03 & -- & 0\\
+    04 & -- & 0\\
+  05 & -- & 46\\
+  06 & ホスト B & 358\\
+    07 & -- & 0\\
+  08 & L2SW-R（サーバ側） & 233\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection*{考察}
+動画配信の受信側ホストへ向かうポートでパケット数が増えるのは，ストリームが継続的に転送されるためである．
+
+%--------------------------------------------------
+\subsubsection*{(3) 手順 (8) において観測したパケット，配信動画の様子，ポートの状態}
+
+\subsubsection*{実験結果}
+サーバ S 側では，ホスト A およびホスト B からの 8080 番への接続が確立していた．動画は乱れは無いが遅延が増加した．
+\begin{framed}\begin{verbatim}
+# server S (netstat 抜粋)
+TCP  192.168.1.20:8080  192.168.1.11:49421  ESTABLISHED
+TCP  192.168.1.20:8080  192.168.1.13:49633  ESTABLISHED
+
+# 観察メモ
+乱れなし、約15秒遅れ
+\end{verbatim}\end{framed}
+
+\subsubsection*{考察}
+同一サーバから複数クライアントへ同時配信するため，サーバ側では複数の TCP セッションが並行して維持される．遅延増加は同時配信による負荷・輻輳の影響が考えられる．
+
+%--------------------------------------------------
+\subsubsection*{(4) 手順 (9) において観測した L2SW-Q の出力パケット数}
+
+\subsubsection*{実験結果}
+同時配信時の L2SW-Q 出力パケット数を表\ref{tab:7-2-9}に示す．
+\begin{table}[H]
+  \centering
+  \caption{7.2 手順(9): L2SW-Q 出力パケット数（ホストA・B同時受信時）}
+  \label{tab:7-2-9}
+  \begin{tabular}{|c|l|r|}
+    \hline
+    Port & 接続先 & Transmit Packet（パケット数）\\
+    \hline
+  01 & ホスト A & 369\\
+    02 & -- & 0\\
+    03 & -- & 0\\
+    04 & -- & 0\\
+  05 & -- & 22\\
+  06 & ホスト B & 378\\
+    07 & -- & 0\\
+  08 & L2SW-R（サーバ側） & 465\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection*{考察}
+配信・受信に関与するポート（配信先ホストや上位スイッチへのポート）でパケット数が増える．同時配信では複数ストリーム分の転送が重なり，合計パケット数は増加しやすい．
+
+%==================================================
+\subsection*{7.3 VLANとQoS}
+
+\subsubsection*{(5) 手順 (7)(10) において観測した L2SW-Q のパケット数}
+
+\subsubsection*{実験結果}
+手順 (10) の観測結果を表\ref{tab:7-3-10}に示す．
+\begin{table}[H]
+  \centering
+  \caption{7.3 手順(10): L2SW-Q 出力パケット数（負荷あり）}
+  \label{tab:7-3-10}
+  \begin{tabular}{|c|l|r|}
+    \hline
+    Port & 接続先 / 用途 & Transmit Packet（パケット数）\\
+    \hline
+  01 & ホスト A（動画） & 354\\
+    02 & -- & 0\\
+  03 & 負荷用 VLAN & 215\\
+    04 & -- & 0\\
+    05 & -- & 0\\
+  06 & 負荷用 VLAN & 16\\
+  07 & 観測機 X & 39\\
+    08 & -- & 0\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection*{考察}
+負荷用 VLAN に大量のトラフィックを流すと，その VLAN に割り当てられたポートのカウンタが大きく増える．その結果，動画ストリームの遅延増加や画質劣化（バッファ不足）につながり得る．
+
+%==================================================
+\subsection*{7.4 優先制御}
+
+\subsubsection*{(6) 手順 (5)(8) において観測した L2SW-Q のパケット数}
+
+\subsubsection*{実験結果}
+手順 (5) および (8) の観測結果をそれぞれ表\ref{tab:7-4-5}，表\ref{tab:7-4-8}に示す．
+\begin{table}[H]
+  \centering
+  \caption{7.4 手順(5): L2SW-Q 出力パケット数（優先制御 設定直後・負荷なし）}
+  \label{tab:7-4-5}
+  \begin{tabular}{|c|l|r|}
+    \hline
+    Port & 接続先 / 用途 & Transmit Packet（パケット数）\\
+    \hline
+  01 & ホスト A（動画） & 366\\
+    02 & -- & 0\\
+  03 & 負荷用 VLAN & 235\\
+    04 & -- & 0\\
+    05 & -- & 0\\
+  06 & 負荷用 VLAN & 5\\
+  07 & 観測機 X & 26\\
+    08 & -- & 0\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{7.4 手順(8): L2SW-Q 出力パケット数（優先制御あり・負荷あり）}
+  \label{tab:7-4-8}
+  \begin{tabular}{|c|l|r|}
+    \hline
+    Port & 接続先 / 用途 & Transmit Packet（パケット数）\\
+    \hline
+  01 & ホスト A（動画） & 349\\
+    02 & -- & 0\\
+  03 & 負荷用 VLAN & 208\\
+    04 & -- & 0\\
+    05 & -- & 0\\
+  06 & 負荷用 VLAN & 15\\
+  07 & 観測機 X & 38\\
+    08 & -- & 0\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection*{考察}
+優先度を設定すると，輻輳時に高優先度 VLAN のフレームが相対的に通りやすくなり，動画の品質劣化（乱れ）を抑制できる．一方で，低優先度側のトラフィックは遅延・損失が増えやすい．
+
+%--------------------------------------------------
+\subsubsection*{(7) 手順 (7) の結果を，手順 (9) の場合と比較}
+
+\subsubsection*{実験結果}
+観察メモとして，7.3 では負荷投入時に画質劣化が見られたのに対し，7.4 では優先制御により動画の乱れが相対的に抑えられた．
+
+\subsubsection*{考察}
+同程度の負荷を与えても，高優先度 VLAN を設定しておくと，スイッチのキューイング段階で動画用トラフィックが優先的に送出される．そのため，7.3（優先なし）では動画が乱れやすいが，7.4（優先あり）では動画の品質が維持されやすい，という差として現れる．
+
+%--------------------------------------------------
+\subsubsection*{(8) 実験を通して得られた知見}
+動画配信では，TCP セッションが確立した上で連続的なデータ転送が行われ，受信側や中継スイッチの負荷状況によって遅延や品質が変化する．VLAN によりトラフィックを分離し，さらに QoS/優先制御を適用することで，重要トラフィック（動画）の品質を維持しつつ，背景トラフィックの影響を抑えられることを確認できた．
+
+\end{document}

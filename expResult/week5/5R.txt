@@ -1,0 +1,125 @@
+ ***5.1(25)
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1
+
+
+5.2(12)
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1  proto zebra  metric 20 
+
+
+Router> show ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, A - Babel,
+       > - selected route, * - FIB route
+
+C>* 127.0.0.0/8 is directly connected, lo
+O   192.168.1.0/24 [110/10] is directly connected, eth1, 00:10:24
+C>* 192.168.1.0/24 is directly connected, eth1
+O   192.168.10.0/24 [110/10] is directly connected, eth0, 00:09:58
+C>* 192.168.10.0/24 is directly connected, eth0
+O>* 192.168.11.0/24 [110/20] via 192.168.1.254, eth1, 00:08:27
+
+
+
+5.2(13)
+ospfd> show ip ospf route
+============ OSPF network routing table ============
+N    192.168.1.0/24        [10] area: 0.0.0.0
+                           directly attached to eth1
+N    192.168.10.0/24       [10] area: 0.0.0.1
+                           directly attached to eth0
+N IA 192.168.11.0/24       [20] area: 0.0.0.0
+                           via 192.168.1.254, eth1
+
+============ OSPF router routing table =============
+R    192.168.1.254         [10] area: 0.0.0.0, ABR
+                           via 192.168.1.254, eth1
+
+============ OSPF external routing table ===========
+
+ospfd> show ip ospf database
+
+       OSPF Router with ID (192.168.1.1)
+
+                Router Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Link count
+192.168.1.1     192.168.1.1      902 0x80000004 0x6238 1
+192.168.1.254   192.168.1.254    830 0x80000004 0x663a 1
+
+                Net Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum
+192.168.1.254   192.168.1.254    903 0x80000001 0x8e24
+
+                Summary Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Route
+192.168.10.0    192.168.1.1      918 0x80000001 0x96dd 192.168.10.0/24
+192.168.11.0    192.168.1.254    830 0x80000001 0x97dd 192.168.11.0/24
+
+                Router Link States (Area 0.0.0.1)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Link count
+192.168.1.1     192.168.1.1      879 0x80000003 0x8378 1
+
+                Summary Link States (Area 0.0.0.1)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Route
+192.168.1.0     192.168.1.1      918 0x80000001 0xf983 192.168.1.0/24
+192.168.11.0    192.168.1.1      828 0x80000001 0xef79 192.168.11.0/24
+
+
+
+5.3(1)R
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1  proto zebra  metric 20 
+
+
+5.3(4)R
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+
+
+
+5.3(8)
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1  proto zebra  metric 20 
+
+
+
+5.4(8)
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1  proto zebra  metric 20 
+
+
+
+5.4(14)
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.2.254 dev eth2  proto zebra  metric 30 
+
+
+
+
+5.4(19)
+sampleuser@sample-routerQ:~$ ip route
+192.168.1.0/24 dev eth1  proto kernel  scope link  src 192.168.1.1 
+192.168.2.0/24 dev eth2  proto kernel  scope link  src 192.168.2.1 
+192.168.10.0/24 dev eth0  proto kernel  scope link  src 192.168.10.1 
+192.168.11.0/24 via 192.168.1.254 dev eth1  proto zebra  metric 20 
+

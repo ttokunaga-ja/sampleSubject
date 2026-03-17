@@ -1,0 +1,46 @@
+5.2.8
+16:47:03.083032 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:03.097753 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:13.083174 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:13.097744 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:23.083223 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:23.097750 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:33.083217 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:33.097724 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:43.083314 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:43.097713 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:53.083418 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:47:53.097702 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+16:48:03.083390 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+16:48:03.097613 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+
+5.3.616:59:53.099017 IP 192.168.1.254 > 192.168.1.1: OSPFv2, Database Description, length 32
+16:59:53.099440 ARP, Request who-has 192.168.1.254 tell 192.168.1.1, length 46
+16:59:53.099552 ARP, Reply 192.168.1.254 is-at aa:bb:cc:dd:ee:ff, length 46
+16:59:53.099700 IP 192.168.1.1 > 192.168.1.254: OSPFv2, Database Description, length 32
+16:59:53.099719 IP 192.168.1.1 > 192.168.1.254: OSPFv2, Database Description, length 132
+16:59:53.100145 IP 192.168.1.254 > 192.168.1.1: OSPFv2, Database Description, length 52
+16:59:53.100457 IP 192.168.1.1 > 192.168.1.254: OSPFv2, Database Description, length 32
+16:59:53.100476 IP 192.168.1.1 > 192.168.1.254: OSPFv2, LS-Request, length 36
+16:59:53.100799 IP 192.168.1.254 > 192.168.1.1: OSPFv2, LS-Request, length 48
+16:59:53.100818 IP 192.168.1.254 > 224.0.0.5: OSPFv2, LS-Update, length 64
+16:59:53.101174 IP 192.168.1.1 > 224.0.0.5: OSPFv2, LS-Update, length 96
+16:59:53.101194 IP 192.168.1.1 > 224.0.0.5: OSPFv2, LS-Update, length 64
+16:59:53.101779 IP 192.168.1.254 > 224.0.0.5: OSPFv2, LS-Update, length 96
+16:59:53.117809 IP 192.168.1.254 > 224.0.0.5: OSPFv2, LS-Ack, length 64
+16:59:53.379617 IP 192.168.1.1 > 224.0.0.5: OSPFv2, LS-Ack, length 64
+16:59:58.114222 ARP, Request who-has 192.168.1.1 tell 192.168.1.254, length 46
+16:59:58.114302 ARP, Reply 192.168.1.1 is-at aa:bb:cc:80:90:a2, length 46
+17:00:03.093338 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+17:00:03.098577 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+17:00:03.099629 IP 192.168.1.1 > 192.168.1.254: OSPFv2, LS-Update, length 64
+17:00:03.100666 IP 192.168.1.254 > 192.168.1.1: OSPFv2, LS-Update, length 64
+17:00:03.126567 IP 192.168.1.254 > 224.0.0.5: OSPFv2, LS-Ack, length 44
+17:00:03.387221 IP 192.168.1.1 > 224.0.0.5: OSPFv2, LS-Ack, length 44
+17:00:11.757509 IP 192.168.1.100.5353 > 224.0.0.251.5353: 0 [2q] PTR (QM)? _ipps._tcp.local. PTR (QM)? _ipp._tcp.local. (45)
+17:00:13.093813 IP 192.168.1.254 > 224.0.0.5: OSPFv2, Hello, length 48
+17:00:13.098558 IP 192.168.1.1 > 224.0.0.5: OSPFv2, Hello, length 48
+
+
+
+

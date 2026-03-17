@@ -1,0 +1,77 @@
+２．１（６）
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+２．１（８）
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+default         192.168.1.1     0.0.0.0         UG    0      0        0 eth0
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+２．１（９）
+a to b
+16:12:05.950979 ARP, Request who-has 192.168.1.1 tell 192.168.1.2, length 46
+16:12:05.951052 ARP, Reply 192.168.1.1 is-at aa:bb:cc:50:60:70, length 46
+16:12:05.951177 IP 192.168.1.2 > 192.168.1.130: ICMP echo request, id 3204, seq 1, length 64
+16:12:05.952793 IP 192.168.1.130 > 192.168.1.2: ICMP echo reply, id 3204, seq 1, length 64
+16:12:10.954065 ARP, Request who-has 192.168.1.2 tell 192.168.1.1, length 46
+16:12:10.954104 ARP, Reply 192.168.1.2 is-at aa:bb:cc:10:20:30, length 46
+
+a to c
+16:12:26.865473 IP 192.168.1.2 > 192.168.1.194: ICMP echo request, id 3206, seq 1, length 64
+16:12:26.866593 IP 192.168.1.194 > 192.168.1.2: ICMP echo reply, id 3206, seq 1, length 64
+
+2.2(5)
+16:15:58.255964 IP 192.168.1.2 > 192.168.1.130: ICMP echo request, id 3217, seq 1, length 64
+16:15:58.256932 IP 192.168.1.130 > 192.168.1.2: ICMP echo reply, id 3217, seq 1, length 64
+16:16:03.257738 ARP, Request who-has 192.168.1.1 tell 192.168.1.2, length 46
+16:16:03.257843 ARP, Reply 192.168.1.1 is-at aa:bb:cc:50:60:70, length 46
+
+2.2(6)
+16:17:11.590722 IP 192.168.1.130 > 192.168.1.2: ICMP echo request, id 2436, seq 1, length 64
+16:17:11.590817 IP 192.168.1.2 > 192.168.1.130: ICMP echo reply, id 2436, seq 1, length 64
+16:17:16.594221 ARP, Request who-has 192.168.1.2 tell 192.168.1.1, length 46
+16:17:16.594265 ARP, Reply 192.168.1.2 is-at aa:bb:cc:10:20:30, length 46
+
+2.2(7)
+16:17:57.057627 IP 192.168.1.2 > 192.168.1.194: ICMP echo request, id 3223, seq 1, length 64
+16:17:57.057910 IP 192.168.1.1 > 192.168.1.2: ICMP net 192.168.1.194 unreachable, length 92
+16:18:02.065059 ARP, Request who-has 192.168.1.2 tell 192.168.1.1, length 46
+16:18:02.065105 ARP, Reply 192.168.1.2 is-at aa:bb:cc:10:20:30, length 46
+
+2.2(8)
+no any message
+
+2.2(11)
+16:22:44.334183 IP 192.168.1.2 > 192.168.1.194: ICMP echo request, id 3235, seq 1, length 64
+16:22:44.335318 IP 192.168.1.194 > 192.168.1.2: ICMP echo reply, id 3235, seq 1, length 64
+16:22:49.337803 ARP, Request who-has 192.168.1.2 tell 192.168.1.1, length 46
+16:22:49.337850 ARP, Reply 192.168.1.2 is-at aa:bb:cc:10:20:30, length 46
+
+2.2(12)
+16:23:28.919209 IP 192.168.1.194 > 192.168.1.2: ICMP echo request, id 2604, seq 1, length 64
+16:23:28.919256 IP 192.168.1.2 > 192.168.1.194: ICMP echo reply, id 2604, seq 1, length 64
+16:23:33.924542 ARP, Request who-has 192.168.1.1 tell 192.168.1.2, length 46
+16:23:33.924647 ARP, Reply 192.168.1.1 is-at aa:bb:cc:50:60:70, length 46
+
+2.3(6)
+30	357.007309000	192.168.1.2	192.168.1.130	TCP	74	33283 > telnet [SYN] Seq=0 Win=29200 Len=0 MSS=1460 SACK_PERM=1 TSval=880279 TSecr=0 WS=128
+
+2.4(4)
+16:48:41.408665 IP 192.168.1.2 > 192.168.1.195: ICMP echo request, id 3297, seq 1, length 64
+16:48:44.406776 IP 192.168.1.1 > 192.168.1.2: ICMP host 192.168.1.195 unreachable, length 92
+16:48:46.419409 ARP, Request who-has 192.168.1.1 tell 192.168.1.2, length 46
+16:48:46.419472 ARP, Reply 192.168.1.1 is-at aa:bb:cc:50:60:70, length 46
+
+2.4(5)
+16:49:16.153156 IP 192.168.1.195 > 192.168.1.2: ICMP echo request, id 2580, seq 1, length 64
+16:49:16.153218 IP 192.168.1.2 > 192.168.1.195: ICMP echo reply, id 2580, seq 1, length 64
+16:49:19.149888 IP 192.168.1.1 > 192.168.1.2: ICMP host 192.168.1.195 unreachable, length 92
+16:49:21.153660 ARP, Request who-has 192.168.1.2 tell 192.168.1.1, length 46
+16:49:21.153722 ARP, Reply 192.168.1.2 is-at aa:bb:cc:10:20:30, length 46
+
+
+
+
+

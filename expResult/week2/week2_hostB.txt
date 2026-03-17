@@ -1,0 +1,29 @@
+2.1(6)
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+192.168.1.128   *               255.255.255.192 U     0      0        0 eth0
+
+2.1(8)
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+default         192.168.1.129   0.0.0.0         UG    0      0        0 eth0
+192.168.1.128   *               255.255.255.192 U     0      0        0 eth0
+
+2.2(6)
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+64 bytes from 192.168.1.2: icmp_seq=1 ttl=63 time=0.905 ms
+
+--- 192.168.1.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.905/0.905/0.905/0.000 ms
+
+2.3(6)
+160	263.395798000	192.168.1.2	192.168.1.130	TCP	74	33283→23 [SYN] Seq=0 Win=29200 Len=0 MSS=1460 SACK_PERM=1 TSval=880279 TSecr=0 WS=128
+
+2.4(5)
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+
+--- 192.168.1.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+

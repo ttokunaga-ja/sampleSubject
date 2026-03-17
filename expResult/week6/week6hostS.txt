@@ -1,0 +1,28 @@
+6.1.8
+反応なし
+
+6.2.3
+全部ない
+ETag: "247df-642d265223038"\r\n
+
+6.2.4
+If-Modified-Since: Wed, 05 Nov 2025 05:16:51 GMT\r\n
+If-None-Match: "105-642d20e5685dd-gzip"\r\n
+ETag: "247df-642d265223038"\r\n
+
+6.2.6
+If-Modifid-Since: Wed, 05 Nov 2025 05:16:51 GMT\r\n
+If-None-Match: "105-642d20e5685dd-gzip"\r\n
+ETag: "247df-646ab7fb88b83"\r\n
+
+6.3.3
+全部なし
+ETag: "15e6e7-5897a2aa49d80"\r\n
+
+6.3.6
+全部なし
+ETag: "15e6e7-5897a2aa49d80"\r\n
+
+6.3.9
+全部なし
+ETag: "15e6e7-642d2fd2ebfae"\r\n

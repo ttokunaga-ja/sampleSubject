@@ -1,0 +1,29 @@
+１．２（３）
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.12
+PING 192.168.1.12 (192.168.1.12) 56(84) bytes of data.
+64 bytes from 192.168.1.12: icmp_seq=1 ttl=64 time=0.759 ms
+
+--- 192.168.1.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.759/0.759/0.759/0.000 ms
+
+1.6.3
+sampleuser@sample-hostA:~$ ping -c 1 192.168.2.12
+connect: Network is unreachable
+
+1.7.3
+PING 192.168.1.254 (192.168.1.254) 56(84) bytes of data.
+64 bytes from 192.168.1.254: icmp_seq=1 ttl=64 time=1.04 ms
+
+--- 192.168.1.254 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.041/1.041/1.041/0.000 ms
+
+1.7.6
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.254
+PING 192.168.1.254 (192.168.1.254) 56(84) bytes of data.
+
+--- 192.168.1.254 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+

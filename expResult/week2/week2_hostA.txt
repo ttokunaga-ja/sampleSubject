@@ -1,0 +1,71 @@
+2-1(5)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.130
+connect: Network is unreachable
+sampleuser@sample-hostA:~$ sudo ping -c 1 192.168.1.130
+connect: Network is unreachable
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.194
+connect: Network is unreachable
+
+2-1(6)
+sampleuser@sample-hostA:~$ route
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+2-1(8)
+sampleuser@sample-hostA:~$ route
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+default         192.168.1.1     0.0.0.0         UG    0      0        0 eth0
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+2-1(9)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.130
+PING 192.168.1.130 (192.168.1.130) 56(84) bytes of data.
+64 bytes from 192.168.1.130: icmp_seq=1 ttl=63 time=1.96 ms
+
+--- 192.168.1.130 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.966/1.966/1.966/0.000 ms
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.194
+PING 192.168.1.194 (192.168.1.194) 56(84) bytes of data.
+64 bytes from 192.168.1.194: icmp_seq=1 ttl=63 time=1.27 ms
+
+--- 192.168.1.194 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.271/1.271/1.271/0.000 ms
+
+2-2(5)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.130
+PING 192.168.1.130 (192.168.1.130) 56(84) bytes of data.
+64 bytes from 192.168.1.130: icmp_seq=1 ttl=63 time=1.11 ms
+
+--- 192.168.1.130 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.114/1.114/1.114/0.000 ms
+
+2-2(7)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.194
+PING 192.168.1.194 (192.168.1.194) 56(84) bytes of data.
+From 192.168.1.1 icmp_seq=1 Destination Net Unreachable
+
+--- 192.168.1.194 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+2-2(11)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.194
+PING 192.168.1.194 (192.168.1.194) 56(84) bytes of data.
+64 bytes from 192.168.1.194: icmp_seq=1 ttl=63 time=1.28 ms
+
+--- 192.168.1.194 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.284/1.284/1.284/0.000 ms
+
+2-4(4)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.1.195
+PING 192.168.1.195 (192.168.1.195) 56(84) bytes of data.
+From 192.168.1.1 icmp_seq=1 Destination Host Unreachable
+
+--- 192.168.1.195 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+

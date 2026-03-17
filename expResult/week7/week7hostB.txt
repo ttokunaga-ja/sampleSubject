@@ -1,0 +1,18 @@
+7.2(8)
+
+映像の乱れはなし
+
+映像の遅延は９秒
+
+C:\Users\sampleuser>netstat /n
+
+アクティブな接続
+
+  プロトコル  ローカル アドレス      外部アドレス           状態
+  TCP         192.168.1.13:49633     192.168.1.20:8080      ESTABLISHED
+  TCP         [::1]:2869             [::1]:49634            TIME_WAIT
+  TCP         [::1]:2869             [::1]:49635            TIME_WAIT
+  TCP         [::1]:49416            [::1]:49418            ESTABLISHED
+  TCP         [::1]:49418            [::1]:49416            ESTABLISHED
+  TCP         [fe80::d535:9573:f5f:2fc3%6]:2869  [fe80::34fa:7e60:9dbe:6cf5%6]:49449  TIME_WAIT
+  TCP         [fe80::d535:9573:f5f:2fc3%6]:2869  [fe80::34fa:7e60:9dbe:6cf5%6]:49450  TIME_WAIT

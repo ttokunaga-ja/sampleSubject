@@ -1,0 +1,817 @@
+\documentclass[a4paper,11pt]{jarticle}
+\usepackage[top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{url}
+\usepackage{here}
+\usepackage{framed}
+
+\begin{document}
+
+%--------------------------------------------------
+% 表紙
+%--------------------------------------------------
+\begin{titlepage}
+  \begin{center}
+    {\Large Sample Lecxture (Sample Group)}\\[6mm]
+    {\LARGE  第1回目レポート}\\[20mm]
+
+    {\large
+      Sample University Sample Faculty\\[3mm]
+      学籍番号 : 00000000\\[3mm]
+      氏名 : Sample Author\\[15mm]
+      提出日：Sanitized Date
+    }
+
+  \end{center}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+%==================================================
+\section*{第1回：セグメント内の IP 通信}
+
+\subsection*{(1) 手順 (6) において，ping 実行時に観測したパケット}
+
+\subsubsection*{実験結果}
+ホスト A（192.168.1.11）からホスト B（192.168.1.12）に対して ARP テーブルをクリアした状態で \texttt{ping -c 1} を実行し，観測用ホスト X で \texttt{tcpdump} により Ethernet フレームを観測した．ログの要約は以下の通りである．
+\begin{framed}\begin{verbatim}
+$ ping -c 1 192.168.1.12
+14:07:33 ARP, Request who-has 192.168.1.12 tell 192.168.1.11
+14:07:33 ARP, Reply 192.168.1.12 is-at aa:bb:cc:44:55:66
+14:07:33 IP 192.168.1.11 > 192.168.1.12: ICMP echo request
+14:07:33 IP 192.168.1.12 > 192.168.1.11: ICMP echo reply
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item ARP 要求：送信元 MAC アドレス aa:bb:cc:11:22:33 からブロードキャスト（ff:ff:ff:ff:ff:ff）宛に \\
+        \quad「who-has 192.168.1.12 tell 192.168.1.11」
+  \item ARP 応答：ホスト B（aa:bb:cc:44:55:66）が自ホストの MAC アドレスを含む ARP Reply を返送
+  \item ICMP Echo：192.168.1.11 から 192.168.1.12 への ICMP Echo Request（id 2729, seq 1）
+  \item ICMP Echo Reply：192.168.1.12 から 192.168.1.11 への ICMP Echo Reply
+  \item その後，B から A 宛の ARP 要求／応答が 1 往復観測された．
+\end{itemize}
+
+\subsubsection*{考察}
+最初に ARP 要求と応答が現れていることから，ホスト A 側の ARP テーブルには 192.168.1.12 の MAC アドレスが登録されていなかったことが分かる．ARP により MAC アドレスを解決した後に，ICMP Echo Request/Reply が 1 往復流れており，この順序から Ethernet フレーム上では，(1) L2 のアドレス解決 (ARP)，(2) L3/L4 の実データ転送 (ICMP) という流れになっていることが確認できた．
+
+%--------------------------------------------------
+\subsection*{(2) 手順 (8) において，ping 実行時に観測したパケットと (6) との違い}
+
+\subsubsection*{実験結果}
+同じくホスト A から B への \texttt{ping -c 1} を実行し，観測用ホスト X で観測したログの要約は以下の通りである．
+\begin{framed}\begin{verbatim}
+$ ping -c 1 192.168.1.12
+14:10:03 IP 192.168.1.11 > 192.168.1.12: ICMP echo request
+14:10:03 IP 192.168.1.12 > 192.168.1.11: ICMP echo reply
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item ICMP Echo：192.168.1.11 から 192.168.1.12 への ICMP Echo Request（id 2739, seq 1）
+  \item ICMP Echo Reply：192.168.1.12 から 192.168.1.11 への ICMP Echo Reply
+  \item その後に，A と B の間でいくつかの ARP 要求・応答フレームが観測された．
+\end{itemize}
+
+\subsubsection*{考察}
+手順 (6) とは異なり，ICMP パケットの直前には ARP のブロードキャスト要求が現れていない．これは，すでに 1 回目の通信で ARP による MAC アドレス解決が完了しており，A の ARP テーブルに B の MAC アドレスが登録されていたためであると考えられる．この結果から，一度 ARP によって解決された MAC アドレスは ARP キャッシュに保持され，その有効期限内に行われる後続の通信では，ARP 問い合わせを行わずに直接 ICMP パケットを送信できることが分かった．
+
+%--------------------------------------------------
+\subsection*{(3) 手順 (6) において，HUB と L2SW の違い}
+
+\subsubsection*{実験結果}
+同一セグメント内のネットワークを HUB および L2SW を用いて構成し，観測用ホスト X でパケットを観測した．
+\begin{framed}\begin{verbatim}
+HUB 使用時:
+IP 192.168.1.11 > 192.168.1.12: ICMP echo request
+IP 192.168.1.12 > 192.168.1.11: ICMP echo reply
+
+L2SW 使用時:
+14:35:32 ARP, Request who-has 192.168.1.12 tell 192.168.1.11
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item HUB 使用時：ホスト A から B に向かう ARP や ICMP を含むフレームが，観測用ホスト X でもすべて観測された．
+  \item L2SW 使用時：観測用ホスト X では，ブロードキャストである ARP 要求フレームは観測できるが，A \textrightarrow{} B 間のユニキャスト ICMP Echo Request/Reply は観測されなかった．
+\end{itemize}
+
+\subsubsection*{考察}
+HUB は受信したフレームを全ポートにフラッディングするため，観測用ホスト X にも A \textrightarrow{} B 間の ICMP フレームがそのまま届く．一方，L2SW は MAC アドレステーブルに基づいてフレームをフォワーディングするため，宛先 MAC アドレスが B のフレームは A と B を接続しているポート間だけに転送され，X には転送されない．ただし，ブロードキャストである ARP 要求は L2SW でも全ポートにフラッディングされるため，X からも観測できることが確認できた．
+
+%--------------------------------------------------
+\subsection*{(4) 手順 (7) において，ブロードキャストパケット送信時の結果}
+
+\subsubsection*{実験結果}
+ホスト A からブロードキャストアドレスに対して \texttt{ping} を実行し，観測用ホスト X で ICMP パケットを観測した．ログの特徴は以下の通りである．
+\begin{framed}\begin{verbatim}
+IP 192.168.1.11 > 192.168.1.255: ICMP echo request, id 2854, seq 1
+...
+IP 192.168.1.11 > 192.168.1.255: ICMP echo request, id 2854, seq 21
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 送信元 IP は 192.168.1.11，宛先 IP はブロードキャストアドレス（192.168.1.255 相当）となる ICMP Echo Request が連続して送信された．
+  \item 観測ログでは，A からブロードキャスト宛の ICMP Echo Request が多数観測されたが，Echo Reply は観測されなかった．
+\end{itemize}
+
+\subsubsection*{考察}
+ICMP Echo Request の宛先としてブロードキャストアドレスを指定すると，同一セグメント上の全ホストにパケットが配送される．実験環境では，各ホストの設定や OS の実装上の理由により，ブロードキャストに対する Echo Reply を返さない動作となっていたため，観測用ホスト X では Request のみが観測され，Reply は確認できなかったと考えられる．
+
+%--------------------------------------------------
+\subsection*{(5) 手順 (4) におけるケーブル抜線時の ping と正常時との違い}
+
+\subsubsection*{実験結果}
+ホスト A から B に対して \texttt{ping} を実行し，観測用ホスト X でパケットを観測した．
+\begin{framed}\begin{verbatim}
+ 1.3(2)(正常時):
+14:50:35 IP 192.168.1.11 > 192.168.1.12: ICMP echo request
+14:50:35 IP 192.168.1.12 > 192.168.1.11: ICMP echo reply
+
+ 1.3(4)(ケーブル抜線時):
+14:51:21 IP 192.168.1.11 > 192.168.1.12: ICMP echo request
+14:51:26 ARP, Request who-has 192.168.1.12 tell 192.168.1.11
+14:51:28 ARP, Request who-has 192.168.1.12 tell 192.168.1.11
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 正常時（手順 (2)）：ARP 要求と応答の後に，ICMP Echo Request/Reply が 1 往復流れ，さらに B から A 宛の ARP 要求・応答が観測された．
+  \item ケーブル抜線時（手順 (4)）：A から B の IP アドレス 192.168.1.12 宛に ICMP Echo Request が送信されるが，Echo Reply は返ってこない．その後，A から B の MAC アドレスを問い合わせる ARP Request が繰り返し送信されるが，ARP Reply は観測されなかった．
+\end{itemize}
+
+\subsubsection*{考察}
+正常時には，ARP による MAC アドレス解決の後に ICMP Echo Request/Reply が正常に往復している．一方でケーブルを抜いた状態では，B からの応答フレームが物理的に届かないため，A 側では ARP Request を再送し続ける挙動となる．このことから，(i) ARP Reply が返らない場合は一定回数 ARP Request を再送すること，(ii) 物理リンク障害時には L3/L4 の上位プロトコルの再送の前に L2 のアドレス解決で止まる場合があることが分かる．
+
+%--------------------------------------------------
+\subsection*{(6) 手順 (3)(4) における ping の結果}
+
+\subsubsection*{実験結果}
+ホスト B の IP アドレスを誤って 192.168.2.12（サブネットマスクは 255.255.255.0 のまま）に変更した状態で，ホスト A と B それぞれから \texttt{ping} を実行した．
+\begin{framed}\begin{verbatim}
+1.6(3) host A:
+$ ping -c 1 192.168.2.12
+connect: Network is unreachable
+
+1.6(4) host B:
+$ ping -c 1 192.168.1.11
+connect: Network is unreachable
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (3)：ホスト A（192.168.1.11）から 192.168.2.12 宛に \texttt{ping -c 1} を実行すると，\texttt{connect: Network is unreachable} と表示され，ICMP パケットは送信されなかった．
+  \item 手順 (4)：ホスト B（192.168.2.12）から 192.168.1.11 宛に \texttt{ping -c 1} を実行しても同様に \texttt{Network is unreachable} となり，通信は失敗した．
+\end{itemize}
+
+\subsubsection*{考察}
+ホスト A と B は異なるネットワークプレフィックス（192.168.1.0/24 と 192.168.2.0/24）に属する設定となっているが，実験環境にはそれらを中継するルータが存在しない．そのため，カーネルのルーティングテーブルには宛先 192.168.2.0/24 への経路が存在せず，IP 層で「到達できないネットワーク」と判断され，ICMP パケット送信前にエラーとなったと考えられる．
+
+%--------------------------------------------------
+\subsection*{(7) 手順 (3)(4)(6)(7) における ping の結果}
+
+\subsubsection*{実験結果}
+ホスト B の IP アドレスやサブネットマスクを変更しながら，A・B 間で \texttt{ping} を実行した．
+\begin{framed}\begin{verbatim}
+1.7(3) host A:
+$ ping -c 1 192.168.1.254
+64 bytes from 192.168.1.254: icmp_seq=1 ttl=64 time=1.0 ms
+
+1.7(4) host B:
+$ ping -c 1 192.168.1.11
+64 bytes from 192.168.1.11: icmp_seq=1 ttl=64 time=0.3 ms
+
+1.7(6) host A:
+$ ping -c 1 192.168.1.254
+PING 192.168.1.254 ... 1 packets transmitted, 0 received, 100% packet loss
+
+1.7(7) host B:
+$ ping -c 1 192.168.1.11
+connect: Network is unreachable
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (3)：B の IP アドレスを 192.168.1.254（サブネットマスク 255.255.255.0）とした状態で，A から 192.168.1.254 宛に \texttt{ping -c 1} を実行すると，RTT 約 1 ms で正常に Echo Reply が返った．
+  \item 手順 (4)：同じ設定で B から A（192.168.1.11）に \texttt{ping -c 1} を実行すると，RTT 約 0.3 ms で正常に Echo Reply が返った．
+  \item 手順 (6)：B のサブネットマスクを 255.255.255.128 に変更した後，A から 192.168.1.254 宛の \texttt{ping -c 1} を実行すると，1 パケット送信，0 受信，100\% loss となり，到達しなかった．
+  \item 手順 (7)：同じ状態で B から A 宛に \texttt{ping -c 1} を実行したところ，\texttt{connect: Network is unreachable} と表示され，ICMP パケットは送信されなかった．
+\end{itemize}
+
+\subsubsection*{考察}
+サブネットマスク 255.255.255.0 のときは，A・B ともに 192.168.1.0/24 に属すると認識しているため，両者は同一サブネット内のホスト間で，ARP により MAC アドレスを解決してルータを経由せずに直接フレームを交換するローカル通信として動作する．一方，B のマスクを 255.255.255.128 に変更すると，A から見れば依然として同一ネットワークだが，B から見れば A は別ネットワークに属している扱いになる．そのため，
+\begin{itemize}
+  \item A \textrightarrow{} B 方向：経路はあると判断されるが，B 側が応答を返さないため，結果としてパケットロスになる．
+  \item B \textrightarrow{} A 方向：ルーティングテーブル上，A 宛の経路が存在せず，「Network is unreachable」と判断される．
+\end{itemize}
+このように，同じアドレス範囲を用いていてもサブネットマスクの設定によって，お互いのネットワーク認識が非対称になり，片方向だけ疎通できない（あるいはどちらも疎通できない）ケースが生じることが分かった．
+
+%--------------------------------------------------
+\subsection*{(8) 手順 (4) において，ping 実行時に観測したパケット}
+
+\subsubsection*{実験結果}
+ホスト B の IP アドレスを 192.168.1.100（ホスト X と同一）に変更した状態で，ホスト A から 192.168.1.100 に対して \texttt{ping} を実行し，観測用ホスト X で \texttt{tcpdump} を用いてパケットを観測した．対応するログの抜粋は以下の通りである．
+\begin{framed}\begin{verbatim}
+1.8(4) host X:
+$ tcpdump
+15:22:21.280797 ARP, Request who-has 192.168.1.100 tell 192.168.1.11
+15:22:21.280845 ARP, Reply 192.168.1.100 is-at aa:bb:cc:77:88:99
+15:22:21.281005 IP 192.168.1.11 > 192.168.1.100: ICMP echo request, id 2834, seq 1
+15:22:21.281056 IP 192.168.1.100 > 192.168.1.11: ICMP echo reply, id 2834, seq 1
+15:22:21.281108 ARP, Reply 192.168.1.100 is-at aa:bb:cc:44:55:66
+15:22:26.287787 ARP, Request who-has 192.168.1.11 tell 192.168.1.100
+15:22:26.288034 ARP, Reply 192.168.1.11 is-at aa:bb:cc:11:22:33
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 最初に，ホスト A の MAC アドレス aa:bb:cc:11:22:33 からブロードキャスト宛に，IP アドレス 192.168.1.100 の MAC アドレスを問い合わせる ARP Request が送信されている．
+  \item これに対して，MAC アドレス aa:bb:cc:77:88:99（ホスト X）と aa:bb:cc:44:55:66（ホスト B）の 2 台が，いずれも「192.168.1.100 is-at ...」という ARP Reply を返している．
+  \item ICMP Echo Request/Reply のペアは 192.168.1.11 と 192.168.1.100 の間で 1 往復しており，このときどちらか一方のホストが 192.168.1.100 として応答していることが分かる．
+  \item その後，192.168.1.100 から 192.168.1.11 の MAC アドレスを問い合わせる ARP Request が送信され，ホスト A から ARP Reply が返されている．
+\end{itemize}
+
+\subsubsection*{考察}
+同一ネットワーク上に IP アドレス 192.168.1.100 を持つホストが 2 台（B と X）存在するため，ARP 要求に対して 2 つの ARP Reply が返ってきている．各ホストの ARP テーブルには 1 つの IP アドレスに対して 1 つの MAC アドレスしか登録できないため，どちらの ARP Reply が後から届くかによって，192.168.1.100 に対応づけられる MAC アドレスが時間的に揺らぐことになる．この結果，IP 層から見ると「192.168.1.100 への \texttt{ping}」は一見正常に動作しているように見えるが，実際にはどちらのホストにパケットが配送されるかが不定であり，通信の相手が意図しないホストになる危険がある．この実験から，同一セグメント内で IP アドレスを重複させると，ARP によるアドレス解決が不安定になり，ネットワーク全体の挙動が予測しづらくなることが分かった．
+
+%--------------------------------------------------
+\subsection*{(9) 第1回実験を通して得られた知見}
+
+第1回の実験では，ARP による MAC アドレス解決と ICMP による到達確認という，L2 と L3 の関係を実際のパケットトレースを用いて確認できた．また，HUB と L2SW の違いから，L2SW が MAC アドレステーブルを用いて不要なフラッディングを抑制する装置であることが理解できた．さらに，IP アドレスやサブネットマスクを意図的に誤設定することで，ルーティングテーブルや ARP テーブルの状態に応じて「Network is unreachable」やパケットロスといった挙動が発生することを確認し，IP アドレス設計とルーティング設定の重要性を実感した．
+
+%==================================================
+\section*{第2回：セグメント間の IP 通信}
+
+\subsection*{(1) 手順 (1)(2) において設定した IP アドレスとサブネットマスク}
+
+実験テキストに従い，図3 のネットワーク構成で各ホストおよびルータ R に以下のアドレスを設定した．
+\begin{itemize}
+  \item 観測用ホスト X：IP アドレス 192.168.1.100，サブネットマスク 255.255.255.128 （192.168.1.0/25）
+  \item ホスト A：IP アドレス 192.168.1.2，サブネットマスク 255.255.255.128 （192.168.1.0/25）
+  \item ホスト B：IP アドレス 192.168.1.130，サブネットマスク 255.255.255.192 （192.168.1.128/26）
+  \item ホスト C：IP アドレス 192.168.1.194，サブネットマスク 255.255.255.192 （192.168.1.192/26）
+  \item ルータ R eth0：IP アドレス 192.168.1.1，サブネットマスク 255.255.255.128
+  \item ルータ R eth1：IP アドレス 192.168.1.129，サブネットマスク 255.255.255.192
+  \item ルータ R eth2：IP アドレス 192.168.1.193，サブネットマスク 255.255.255.192
+\end{itemize}
+
+\subsection*{(2) 手順 (5)(9) における ping の結果}
+
+\subsubsection*{実験結果}
+ホスト A からホスト B および C に対して \texttt{ping} を実行した結果を以下にまとめる．
+\begin{framed}\begin{verbatim}
+# 2.1(5) host A:
+$ ping -c 1 192.168.1.130
+connect: Network is unreachable
+$ ping -c 1 192.168.1.194
+connect: Network is unreachable
+
+# 2.1(9) host A:
+$ ping -c 1 192.168.1.130
+64 bytes from 192.168.1.130: icmp_seq=1 ttl=63 time=...
+$ ping -c 1 192.168.1.194
+64 bytes from 192.168.1.194: icmp_seq=1 ttl=63 time=...
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (5)（デフォルトゲートウェイ未設定）\\
+        A から B（192.168.1.130）および C（192.168.1.194）宛に \texttt{ping} を実行したが，いずれも \texttt{connect: Network is unreachable} となり失敗した．
+  \item 手順 (9)（デフォルトゲートウェイを設定後）\\
+        A のデフォルトゲートウェイとして 192.168.1.1 を設定後，B および C 宛に \texttt{ping -c 1} を実行したところ，
+        RTT 約 1--2 ms で Echo Reply が返り，どちらも 0\% packet loss で疎通した．
+\end{itemize}
+
+\subsubsection*{考察}
+手順 (5) では，A から見て 192.168.1.128/26 および 192.168.1.192/26 への経路がルーティングテーブルに存在せず，宛先ネットワークが未到達と判断されていた．一方で，デフォルトゲートウェイとしてルータ R（192.168.1.1）を設定することで，「自ネットワーク以外へのパケットは R に転送する」という経路が追加され，R を経由して B/C との疎通が可能になったことが分かる．
+
+%--------------------------------------------------
+\subsection*{(3) 手順 (6)(8) における route による経路情報}
+
+\subsubsection*{実験結果}
+ホスト A およびルータ R で \texttt{route} コマンドを実行した結果を要約する．
+\begin{framed}\begin{verbatim}
+# 2.1(6) host A:
+$ route
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+# 2.1(8) host A:
+$ route
+カーネルIP経路テーブル
+受信先サイト    ゲートウェイ    ネットマスク   フラグ Metric Ref 使用数 インタフェース
+default         192.168.1.1     0.0.0.0         UG    0      0        0 eth0
+192.168.1.0     *               255.255.255.128 U     0      0        0 eth0
+
+# 2.1(6),(8) router R:
+$ route
+192.168.1.0/25   dev eth0
+192.168.1.128/26 dev eth1
+192.168.1.192/26 dev eth2
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (6)：デフォルトゲートウェイ設定前の A のルーティングテーブル
+  \begin{itemize}
+    \item 受信先サイト 192.168.1.128，ネットマスク 255.255.255.192，インタフェース eth0 のエントリのみが存在
+  \end{itemize}
+  \item 手順 (8)：デフォルトゲートウェイ設定後の A のルーティングテーブル
+  \begin{itemize}
+    \item default gw 192.168.1.129（あるいは 192.168.1.1）のエントリが追加
+    \item 受信先サイト 192.168.1.128，ネットマスク 255.255.255.192，インタフェース eth0 のエントリは維持
+  \end{itemize}
+  \item ルータ R では，手順 (6)(8) ともに
+  \begin{itemize}
+    \item 192.168.1.0/25 を eth0 へ
+    \item 192.168.1.128/26 を eth1 へ
+    \item 192.168.1.192/26 を eth2 へ
+  \end{itemize}
+  という 3 つの直結ネットワークに対する経路が存在していた．
+\end{itemize}
+
+\subsubsection*{考察}
+ホスト A では，デフォルトゲートウェイを設定することで，「自セグメント外へのパケットをどこに送るか」が初めて定義される．一方，ルータ R は複数インタフェースを持つため，各サブネットに対する直結経路を 3 本持っており，それぞれのプレフィックスに基づいてパケットを正しいインタフェースから転送する．この違いから，エンドホストとルータのルーティングテーブルの役割の違いを確認できた．
+
+%--------------------------------------------------
+\subsection*{(4) 手順 (5)(6)(7)(8)(11)(12) における ping の結果}
+
+\subsubsection*{実験結果}
+ルータ R から 192.168.1.192/26 への経路を一時的に削除し，その状態で A，B，C 間の \texttt{ping} を行った．ログの要約は以下の通りである．
+\begin{framed}\begin{verbatim}
+# 2.2(5) host A -> B
+$ ping -c 1 192.168.1.130
+PING 192.168.1.130 (192.168.1.130) 56(84) bytes of data.
+64 bytes from 192.168.1.130: icmp_seq=1 ttl=63 time=1.11 ms
+
+# 2.2(6) host B -> A
+$ ping -c 1 192.168.1.2
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+64 bytes from 192.168.1.2: icmp_seq=1 ttl=63 time=0.905 ms
+
+# 2.2(7) host A -> C
+$ ping -c 1 192.168.1.194
+PING 192.168.1.194 (192.168.1.194) 56(84) bytes of data.
+From 192.168.1.1 icmp_seq=1 Destination Net Unreachable
+
+# 2.2(8) host C -> A
+$ ping -c 1 192.168.1.2
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+
+--- 192.168.1.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+# 2.2(11) host A -> C
+$ ping -c 1 192.168.1.194
+PING 192.168.1.194 (192.168.1.194) 56(84) bytes of data.
+64 bytes from 192.168.1.194: icmp_seq=1 ttl=63 time=1.28 ms
+
+# 2.2(12) host C -> A
+$ ping -c 1 192.168.1.2
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+64 bytes from 192.168.1.2: icmp_seq=1 ttl=63 time=0.811 ms
+
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (5)：A から B（192.168.1.130）への \texttt{ping} は RTT 約 1 ms で正常に成功（0\% loss）．
+  \item 手順 (6)：B から A への \texttt{ping} も RTT 約 1 ms で成功．
+  \item 手順 (7)：A から C（192.168.1.194）への \texttt{ping} は，途中で R からの ICMP ``Destination Net Unreachable'' が返され，0 受信，100\% loss となった．
+  \item 手順 (8)：C から A への \texttt{ping} も同様に失敗し，C 側で到達不能エラーが確認された．
+  \item 手順 (11)：R に 192.168.1.192/26 への経路を再追加した後，A から C への \texttt{ping} は正常に Echo Reply が返るようになった．
+  \item 手順 (12)：C から A への \texttt{ping} も同様に成功した．
+\end{itemize}
+
+\subsubsection*{考察}
+192.168.1.192/26 への経路を R から削除すると，A \textrightarrow{} B 間の通信には影響がない一方で，A \textrightarrow{} C 間の通信のみが到達不能となる．これは，B は 192.168.1.192/26 に属しているが R の直結ネットワークとしては認識されており，一旦 R に到達すればそのまま B までルーティングできるためである．しかし C が属するサブネットへの経路が削除されると，R は C 宛パケットの転送先を決定できず ICMP エラーを返す．経路を再追加すると，A \textrightarrow{} C 間の ICMP 通信が復旧することから，静的経路設定の有無が到達性に直結することが確認できた．
+
+%--------------------------------------------------
+\subsection*{(5) 手順 (3)(10) における route による経路情報}
+
+\subsubsection*{実験結果}
+ルータ R で \texttt{route} を実行した結果は以下の通りである．
+\begin{framed}\begin{verbatim}
+# 2.2(3) router R:
+$ route
+192.168.1.0/25   dev eth0
+192.168.1.128/26 dev eth1
+
+# 2.2(10) router R:
+$ route
+192.168.1.0/25   dev eth0
+192.168.1.128/26 dev eth1
+192.168.1.192/26 dev eth2
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (3)：192.168.1.192/26 への経路を削除した後は，192.168.1.0/25 および 192.168.1.128/26 への 2 つの経路のみが残る構成となっていた．
+  \item 手順 (10)：192.168.1.192/26 への経路を再度追加すると、192.168.1.0/25，192.168.1.128/26，192.168.1.192/26 の 3 つの直結ネットワークへの経路が存在していた．
+\end{itemize}
+
+\subsubsection*{考察}
+R が 192.168.1.192/26 への経路を失うと，そのサブネットに到達するための L3 経路がなくなり，結果として A \textrightarrow{} C 間の通信が遮断される．一方，192.168.1.0/25 および 192.168.1.128/26 への経路は維持されているため，A \textrightarrow{} B 間の ping には影響しない．このことから，ルータの経路情報は「どの宛先への通信が可能か」を決定する根本的な要素であり，特定プレフィックスの経路だけを誤って削除すると，そのネットワークに属するホストのみが通信不能になることが分かる．
+
+%--------------------------------------------------
+\subsection*{(6) 手順 (6) においてキャプチャしたパケットの内容}
+
+\subsubsection*{実験結果}
+ホスト A から B に \texttt{telnet} を行い，観測用ホスト X とホスト B の双方で同一の TCP SYN パケットをキャプチャした．抜粋は次の通りである．
+\begin{framed}\begin{verbatim}
+2.3(6) host X:
+$ tcpdump
+30  357.007309000  192.168.1.2  192.168.1.130  TCP 74  33283 > 23 [SYN]
+  Seq=0 Win=29200 Len=0 MSS=1460 SACK_PERM=1 TSval=880279 TSecr=0 WS=128
+
+2.3(6) host B:
+$ tcpdump
+160 263.395798000  192.168.1.2  192.168.1.130  TCP 74  33283→23 [SYN]
+    Seq=0 Win=29200 Len=0 MSS=1460 SACK_PERM=1 TSval=880279 TSecr=0 WS=128
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 観測用ホスト X でもホスト B でも，送信元 IP 192.168.1.2（ホスト A），宛先 IP 192.168.1.130（ホスト B），送信元ポート 33283，宛先ポート 23（telnet），フラグ SYN，および MSS 1460 や SACK Permitted などの TCP オプションが一致する同一のセグメントが観測された．
+  \item 相違しているのはパケット番号やタイムスタンプのみであり，L3（IP）および L4（TCP）のヘッダ内容は両者で共通していることが分かる．
+\end{itemize}
+
+\subsubsection*{考察}
+キャプチャされたパケットはいずれも，ホスト A からホスト B への TCP 3ウェイハンドシェイクの最初の SYN セグメントである．送信元・送信先 IP アドレスとポート番号の組（ソケットペア）が一致していることから，同一の TCP コネクションを確立するためのセグメントであると分かる．また，MSS やウィンドウスケーリング，SACK 許可といった TCP オプションが SYN セグメントに含まれており，コネクション確立時に双方の通信条件（最大セグメント長や受信ウィンドウサイズなど）が交渉されていることを確認できる．
+
+さらに，同じ SYN セグメントが観測用ホスト X とホスト B の両方で同じ内容として記録されていることから，イーサネット上を流れる 1 つの TCP セグメントを，セグメント内の複数の観測点で同一の L3/L4 情報として捉えられることが分かる．これは，フレームの宛先 MAC アドレスにより転送先は制御される一方で，一度宛先ホストに届いた後も IP/TCP ヘッダの内容そのものは変化せずに保持されることを示している．
+
+%--------------------------------------------------
+\subsection*{(7) 手順 (4)(5) における ping の結果}
+
+\subsubsection*{実験結果}
+ホスト B の IP アドレスを 192.168.1.195，サブネットマスクを 255.255.255.128 に変更した状態で，A と B の間で \texttt{ping} を行った．
+\begin{framed}\begin{verbatim}
+# 2.4(4) host A -> B
+$ ping -c 1 192.168.1.195
+PING 192.168.1.195 (192.168.1.195) 56(84) bytes of data.
+From 192.168.1.1 icmp_seq=1 Destination Host Unreachable
+
+--- 192.168.1.195 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+# 2.4(5) host B -> A
+$ ping -c 1 192.168.1.2
+PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.
+
+--- 192.168.1.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (4)：A から B（192.168.1.195）への \texttt{ping} では，R からの ICMP ``host 192.168.1.195 unreachable'' が返され，0 受信，100\% loss となった．
+  \item 手順 (5)：B から A（192.168.1.2）への \texttt{ping} でも，Echo Reply は受信されず，1 パケット送信，0 受信，100\% loss となり，到達しなかった．
+\end{itemize}
+
+\subsubsection*{考察}
+ホスト B は物理的には 192.168.1.128/26 のセグメントに接続されているが，IP アドレスを 192.168.1.195（本来は 192.168.1.192/26 のアドレス）に設定しているため，論理上の所属ネットワークと物理的な接続先が一致していない．この結果，R のルーティングテーブルと ARP の動作に不整合が生じ，A から見て B の位置が正しく解決できず，到達不能なホストとして扱われる．IP アドレスとサブネットマスクを正しく設計しないと，このように特定ホストだけが疎通不能になることがあることを確認した．
+
+%--------------------------------------------------
+\subsection*{(8) 第2回実験を通して得られた知見}
+
+第2回の実験では，複数セグメントをルータで接続したネットワークにおいて，IP アドレッシングとルーティングテーブルの設定が到達性にどのように影響するかを確認した．特に，デフォルトゲートウェイの有無によってエンドホストからの通信可否が変化すること，ルータの静的経路を 1 本誤って削除するだけで特定セグメントだけが通信不能になること，また IP アドレスとサブネットマスクの不整合がホストレベルの到達不能を引き起こすことを，\texttt{ping} と \texttt{route} の出力およびパケットキャプチャを通して理解した．
+
+%==================================================
+\section*{第3回：TCP 通信}
+
+\subsection*{(1) 手順 (5)(6)(7) における telnet 実行時のポート状態}
+
+\subsubsection*{実験結果}
+ホスト A および C から B に \texttt{telnet} を実行し，\texttt{netstat} によりポート状態を観測した．代表的な出力は以下の通りである．
+\begin{framed}\begin{verbatim}
+# 3.1(5)(6) host A:
+$ netstat -anct
+tcp 0 0 192.168.1.11:40283 192.168.1.12:23 ESTABLISHED
+tcp 0 0 192.168.1.11:40284 192.168.1.12:23 ESTABLISHED
+
+# 3.1(7) host C:
+$ netstat -anct
+tcp 0 0 192.168.1.13:54554 192.168.1.12:23 ESTABLISHED
+
+# 3.1(5-7) host B:
+$ netstat -anct
+tcp 0 0 0.0.0.0:23        0.0.0.0:*        LISTEN
+tcp 0 0 192.168.1.12:23   192.168.1.11:40283 ESTABLISHED
+tcp 0 0 192.168.1.12:23   192.168.1.11:40284 ESTABLISHED
+tcp 0 0 192.168.1.12:23   192.168.1.13:54554 ESTABLISHED
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item ホスト A 側：\\
+        192.168.1.11:40283 \textrightarrow{} 192.168.1.12:23, 状態 ESTABLISHED\\
+        192.168.1.11:40284 \textrightarrow{} 192.168.1.12:23, 状態 ESTABLISHED
+  \item ホスト C 側：\\
+        192.168.1.13:54554 \textrightarrow{} 192.168.1.12:23, 状態 ESTABLISHED
+  \item ホスト B 側：\\
+        0.0.0.0:23 が LISTEN しており，クライアントからの接続確立後は \\
+        192.168.1.12:23 \textrightarrow{} 192.168.1.11:40283, 192.168.1.11:40284, 192.168.1.13:54554 など複数の ESTABLISHED エントリが現れた．
+\end{itemize}
+
+\subsubsection*{考察}
+telnet サーバはポート 23 で LISTEN 状態にあり，クライアントからの接続要求を受け付けると，新たな ESTABLISHED 状態のコネクションが生成される．同じサーバポート 23 対して，複数のクライアント（A，C や同一ホスト上の別端末）から同時に接続しても，送信元ポート番号が異なることでコネクションが区別されることを \texttt{netstat} の出力から確認できた．
+
+%--------------------------------------------------
+\subsection*{(2) 手順 (8) における ftp 実行時のポート状態}
+
+\subsubsection*{実験結果}
+ホスト C から B に \texttt{ftp} を実行した際の \texttt{netstat} 出力は以下のようになった．
+\begin{framed}\begin{verbatim}
+# 3.1(8) host C:
+$ netstat -anct
+tcp 0 0 192.168.1.13:55798 192.168.1.12:21 ESTABLISHED
+
+# 3.1(8) host B:
+$ netstat -anct
+tcp 0 0 0.0.0.0:21        0.0.0.0:*        LISTEN
+tcp 0 0 192.168.1.12:21   192.168.1.13:55798 ESTABLISHED
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item C 側：\\
+        192.168.1.13:55798 \textrightarrow{} 192.168.1.12:21, 状態 ESTABLISHED
+  \item B 側：\\
+        0.0.0.0:21 が LISTEN 状態であり，接続後は \\
+        192.168.1.12:21 \textrightarrow{} 192.168.1.13:55798, 状態 ESTABLISHED のエントリが確認できた．
+\end{itemize}
+
+\subsubsection*{考察}
+ftp では制御用の TCP コネクションがポート 21/TCP を用いて確立される．telnet と同様に，サーバ側では 0.0.0.0:21 が LISTEN しており，クライアントからの接続確立後にサーバとクライアントの間に ESTABLISHED 状態のコネクションが作られる．この実験からも，アプリケーションごとに異なる well-known ポート番号が割り当てられていること，およびポート番号によってアプリケーションを識別していることが理解できた．
+
+%--------------------------------------------------
+\subsection*{(3) 手順 (5)(6)(7)(8) における各コネクションの送信元/送信先ポート番号}
+
+\subsubsection*{実験結果}
+telnet および ftp 実行時に確認したソケットペアの例を以下に示す．
+\begin{framed}\begin{verbatim}
+3.1 netstat 抜粋:
+192.168.1.11:40283 -> 192.168.1.12:23
+192.168.1.11:40284 -> 192.168.1.12:23
+192.168.1.13:54554 -> 192.168.1.12:23
+192.168.1.13:55798 -> 192.168.1.12:21
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item A から B への telnet（1本目）：\\
+        送信元：192.168.1.11:40283，送信先：192.168.1.12:23
+  \item A から B への telnet（2本目）：\\
+        送信元：192.168.1.11:40284，送信先：192.168.1.12:23
+  \item C から B への telnet：\\
+        送信元：192.168.1.13:54554，送信先：192.168.1.12:23
+  \item C から B への ftp：\\
+        送信元：192.168.1.13:55798，送信先：192.168.1.12:21
+\end{itemize}
+
+\subsubsection*{考察}
+全ての telnet コネクションでサーバ側のポートは 23 に固定されている一方で，クライアント側ポートは 40283，40284，54554 など毎回異なる一時ポート番号が割り当てられている．また ftp ではサーバ側ポートが 21 となっており，アプリケーションごとにサーバ側の well-known ポート番号が決まっていることが分かる．TCP コネクションは「送信元 IP・ポート」と「送信先 IP・ポート」の組で一意に識別されるため，同一サーバポートに対して多数のクライアントから同時に接続しても，それぞれが独立したコネクションとして扱われる．
+
+%--------------------------------------------------
+\subsection*{(4) 手順 (4)(7) における daytime 実行前後のコネクション状態}
+
+\subsubsection*{実験結果}
+ホスト B で \texttt{daytimed} を起動し，A から \texttt{daytime} を実行したときの B 側 \texttt{netstat} 出力は以下のように変化した（daytime 実験と関係のないエントリは省略している）．
+\begin{framed}\begin{verbatim}
+# 3.2(4) host B(before daytime)
+$ netstat -anct
+Proto Recv-Q Send-Q Local Address           Foreign Address         State      
+tcp        0      0 0.0.0.0:2030            0.0.0.0:*               LISTEN     
+
+# 3.2(7) host B(after daytime)
+$ netstat -anct
+Proto Recv-Q Send-Q Local Address           Foreign Address         State      
+tcp        0      0 0.0.0.0:2030            0.0.0.0:*               LISTEN     
+tcp        0      0 192.168.1.12:2030       192.168.1.11:58849      TIME_WAIT  
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (4)（daytime 実行前）：\\
+        B 側では \texttt{daytimed} の待ち受けポート 2030/TCP が 0.0.0.0:2030 として LISTEN 状態で存在し，daytime 用のコネクションはまだ確立されていない．
+  \item 手順 (7)（daytime 実行後）：\\
+        daytime 実行後の直後には，待ち受けの LISTEN エントリに加えて，192.168.1.12:2030 \textrightarrow{} 192.168.1.11:58849 のエントリが TIME\_WAIT 状態で一時的に現れ，その後消えることが確認された．
+\end{itemize}
+
+\subsubsection*{考察}
+daytime サービスはクライアントからの接続を受け付け，時刻情報を 1 回送信するとすぐにコネクションを切断する単純なサーバである．そのため，B 側では常に 0.0.0.0:2030 が LISTEN 状態で待ち受けており，クライアント A からの接続確立と同時にコネクションがすぐにクローズされ，短時間だけ 192.168.1.12:2030 \textrightarrow{} 192.168.1.11:58849 の TIME\_WAIT エントリが残る形になる．この挙動から，TCP では短時間のやり取りであってもコネクション確立・終了の処理が行われ，終了後しばらくの間は TIME\_WAIT 状態としてポートが再利用されないよう制御されていることを確認できた．
+
+%--------------------------------------------------
+\subsection*{(5) 手順 (6) において観測したパケット}
+
+\subsubsection*{実験結果}
+観測用ホスト X でキャプチャした \texttt{daytime} 実行時のパケット列は典型的な TCP 3ウェイハンドシェイクと切断手順になっていた．
+\begin{framed}\begin{verbatim}
+3.2(6) host X:
+$ tcpdump
+192.168.1.11.58849 > 192.168.1.12.2030: Flags [S]
+192.168.1.12.2030 > 192.168.1.11.58849: Flags [S.]
+...
+192.168.1.11.58849 > 192.168.1.12.2030: Flags [F.]
+192.168.1.12.2030 > 192.168.1.11.58849: Flags [.]
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item SYN：192.168.1.11:58849 から 192.168.1.12:2030 宛に SYN
+  \item SYN+ACK：192.168.1.12:2030 から 192.168.1.11:58849 宛に SYN, ACK
+  \item ACK：クライアントからの ACK によりコネクションが ESTABLISHED
+  \item データ転送：サーバからの時刻情報を含む PSH+ACK 付きパケットが 1 つ送信され，クライアントが ACK を返す
+  \item FIN/ACK：サーバ・クライアント間で FIN とその ACK が交換され，コネクションがクローズ
+\end{itemize}
+
+\subsubsection*{考察}
+daytime サービスは非常に短いデータを 1 回だけ送受信するため，3ウェイハンドシェイク後すぐにデータ転送とコネクション切断が行われる．観測結果から，TCP では SYN/SYN+ACK/ACK によるコネクション確立と，FIN/ACK の交換によるコネクション終了が明確にパケット列として現れることを確認できた．
+
+%--------------------------------------------------
+\subsection*{(6) 手順 (4)(7) における tcpsyn 実行前後のコネクション状態}
+
+\subsubsection*{実験結果}
+ホスト B で \texttt{tcpsynd} を起動し，A から \texttt{tcpsyn} により SYN パケットを送信した際の B 側 \texttt{netstat} の状態は以下の通りであった．
+\begin{framed}\begin{verbatim}
+# 3.3(4) host B(before tcpsyn)
+$ netstat -anct
+tcp 0 0 0.0.0.0:2030 0.0.0.0:* LISTEN
+
+# 3.3(7) host B(after tcpsyn)
+$ netstat -anct
+tcp 0 0 192.168.1.12:2030 192.168.1.20:2040 SYN_RECV
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (4)（tcpsyn 実行前）：\\
+        B 側では待ち受けポート（：2030/TCP）が LISTEN 状態で存在し，コネクションは確立されていない．
+  \item 手順 (7)（tcpsyn 実行後）：\\
+        B 側では 192.168.1.12:2030 \textrightarrow{} 192.168.1.20:2040 の状態が SYN\_RECV となり，完全には確立されない「片方向のみ SYN を受け取った状態」が継続していることが確認できた．
+\end{itemize}
+
+\subsubsection*{考察}
+\texttt{tcpsyn} は送信元 IP アドレスを架空のアドレスに設定して SYN パケットを送るため，SYN+ACK の応答を返しても本来の送信元ホストから ACK が返ってこない．その結果，サーバ側では SYN\_RECV 状態のまま半開きコネクションが残り続ける．これは SYN flood 攻撃の原理と同様であり，TCP コネクションの確立が 3ウェイハンドシェイクによって完了することを改めて確認できた．
+
+%--------------------------------------------------
+\subsection*{(7) 手順 (6) において観測したパケット}
+
+\subsubsection*{実験結果}
+観測用ホスト X で \texttt{tcpsyn} 実行時のパケットを観測すると，以下のようなシーケンスが確認できた．
+\begin{framed}\begin{verbatim}
+3.3(6) host X
+$ tcpdump
+16:19:07.763446 IP 192.168.1.20.2040 > 192.168.1.12.2030: Flags [S], 
+  seq 1, win 8192, length 0
+16:19:07.763465 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+16:19:08.760185 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+16:19:09.760166 ARP, Request who-has 192.168.1.20 tell 192.168.1.12, length 46
+
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 架空送信元（192.168.1.20:2040）から B（192.168.1.12:2030）宛の SYN パケット
+  \item その後，B から 192.168.1.20 宛に ARP Request が複数回送信されるが，Reply は返ってこない
+\end{itemize}
+
+\subsubsection*{考察}
+送信元 IP アドレスとして実在しないホストを指定しているため，B が ARP を用いて 192.168.1.20 の MAC アドレスを解決しようとしても応答は得られない．その結果，SYN+ACK の応答送信が完了せず，サーバ側では半開きコネクションが多数残る可能性がある．この挙動からも，TCP コネクション確立時には L2 の ARP 解決と L3/L4 の 3ウェイハンドシェイクが密接に関係していることが分かる．
+
+%--------------------------------------------------
+\subsection*{(8) 手順 (5)(8)(11)(14) における tcpfin 実行時のコネクション状態}
+
+\subsubsection*{実験結果}
+\texttt{tcpfin} を用いて A と B 間でコネクションを確立し，その後切断するまでの B 側 \texttt{netstat} の状態変化は以下のようであった．
+\begin{framed}\begin{verbatim}
+# 3.4(5) host B(before tcpfin)
+$ netstat -anct
+tcp 0 0 0.0.0.0:2030 0.0.0.0:* LISTEN
+
+# 3.4(8) host B(after connect)
+$ netstat -anct
+tcp 0 0 192.168.1.12:2030 192.168.1.11:58850 ESTABLISHED
+
+# 3.4(11) host B(after FIN from A)
+$ netstat -anct
+tcp 1 0 192.168.1.12:2030 192.168.1.11:58851 CLOSE_WAIT
+
+# 3.4(14) host B(after FIN from B)
+$ netstat -anct
+tcp 0 0 0.0.0.0:2030 0.0.0.0:* LISTEN
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (5)：B 側では 0.0.0.0:2030 が LISTEN 状態で存在し，まだコネクションは確立されていない．
+  \item 手順 (8)：A からの接続後，192.168.1.12:2030 \textrightarrow{} 192.168.1.11:58850 が ESTABLISHED 状態になった．
+  \item 手順 (11)：A から FIN を送信した後，B 側では同じソケットペアが CLOSE\_WAIT 状態に遷移した．
+  \item 手順 (14)：B からも FIN を返し，最終的にコネクションは CLOSED となり，\texttt{netstat} の出力から消えた．
+\end{itemize}
+
+\subsubsection*{考察}
+コネクション切断時には，一方のホストから FIN が送信されることで，送信側は FIN\_WAIT 系の状態に，受信側は CLOSE\_WAIT 状態に遷移する．その後，受信側からも FIN を返すことで双方のコネクションがクローズされる．\texttt{tcpfin} を用いることで，通常のアプリケーションでは見えにくい FIN\_WAIT2 や CLOSE\_WAIT などの中間状態を明確に観測でき，TCP の状態遷移図と実際の実装が一致していることを確認できた．
+
+%--------------------------------------------------
+\subsection*{(9) 手順 (7)(10)(13) において観測したパケット}
+
+\subsubsection*{実験結果}
+観測用ホスト X で \texttt{tcpfin} 実行時のパケットを観測したところ，以下のようなパケット列が確認できた．
+\begin{framed}\begin{verbatim}
+3.4(7)  host X:
+$ tcpdump
+IP 192.168.1.11.58850 > 192.168.1.12.2030: Flags [S]
+IP 192.168.1.12.2030 > 192.168.1.11.58850: Flags [S.]
+IP 192.168.1.11.58850 > 192.168.1.12.2030: Flags [.]
+
+3.4(10) A -> B FIN
+IP 192.168.1.11.58851 > 192.168.1.12.2030: Flags [F.]
+
+3.4(13) B -> A FIN
+IP 192.168.1.12.2030 > 192.168.1.11.58851: Flags [F.]
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item 手順 (7)：A から B への TCP SYN，SYN+ACK，ACK による 3ウェイハンドシェイク
+  \item 手順 (10)：A から B へ FIN+ACK が送信され，B から ACK が返る
+  \item 手順 (13)：B から A へ FIN+ACK が送信され，A から ACK が返る
+\end{itemize}
+
+\subsubsection*{考察}
+パケットキャプチャ上では，FIN パケット単体ではなく FIN+ACK として観測されることが多い．これは，直前までのデータ転送に対する ACK と，コネクション切断要求としての FIN が同じセグメントにまとめられて送信されているためである．この挙動を通して，テキスト上の抽象的な説明だけでなく，実際の TCP セグメントレベルでコネクション確立および切断の挙動を理解することができた．
+
+%--------------------------------------------------
+\subsection*{(10) 手順 (3) において実行したポートスキャンの方法}
+
+\subsubsection*{実験結果}
+\texttt{portscan} コマンドを用いて，ホスト A から B 宛に TCP ポートスキャンを行った．Wireshark による観測では，ホスト A の一時ポート 49285/TCP から，ホスト B 上の多数のポート番号に対して SYN パケットが順番に送信されている様子が確認できた．そのうち閉じているポートに対しては，B 側から RST+ACK が返されており，SYN に対して即座に接続拒否していることが分かった．
+\begin{framed}\begin{verbatim}
+3.5(3) host B:
+$ portscan 192.168.1.12
+
+3.5(1) host X (Wireshark キャプチャ抜粋):
+Transmission Control Protocol, Src Port: 49285 (49285), 
+  Dst Port: 49143 (49143), Seq: 0, Len: 0
+    Source Port: 49285 (49285)
+    Destination Port: 49143 (49143)
+    [Stream index: 49142]
+    [TCP Segment Len: 0]
+    Sequence number: 0    (relative sequence number)
+    Acknowledgment number: 0
+    Header Length: 40 bytes
+    .... 0000 0000 0010 = Flags: 0x002 (SYN)
+    Window size value: 29200
+    [Calculated window size: 29200]
+    Checksum: 0x8b62 [validation disabled]
+    Urgent pointer: 0
+    Options: (20 bytes), Maximum segment size, SACK permitted, Timestamps, 
+      No-Operation (NOP), Window scale
+
+Transmission Control Protocol, Src Port: 49143 (49143), 
+  Dst Port: 49285 (49285), Seq: 1, Ack: 1, Len: 0
+    Source Port: 49143 (49143)
+    Destination Port: 49285 (49285)
+    [Stream index: 49142]
+    [TCP Segment Len: 0]
+    Sequence number: 1    (relative sequence number)
+    Acknowledgment number: 1    (relative ack number)
+    Header Length: 20 bytes
+    .... 0000 0001 0100 = Flags: 0x014 (RST, ACK)
+    Window size value: 0
+    [Calculated window size: 0]
+    [Window size scaling factor: -2 (no window scaling used)]
+    Checksum: 0x0c3f [validation disabled]
+    Urgent pointer: 0
+\end{verbatim}\end{framed}
+
+\begin{itemize}
+  \item A から B へのスキャンパケットは，固定された送信元ポート 49285 から宛先ポート番号のみを変えながら多数送出されていた．
+  \item B 側でポートが閉じている場合には，対応する宛先ポートから RST+ACK が返され，そのポートではサービスが待ち受けていないことが分かった．
+\end{itemize}
+
+\subsubsection*{考察}
+このポートスキャンは TCP の 3ウェイハンドシェイクの最初のステップ（SYN）を多数のポートに対して送り，返ってくる応答の種類（SYN+ACK か RST+ACK か，あるいは無応答か）を観測することでポート状態を推定している．Wireshark の結果からは，少なくとも閉じているポートに対しては SYN の直後に RST+ACK が返され，OS がアプリケーション不在のポートへの接続要求を即座に拒否していることが確認できた．開いているポートについても，3ウェイハンドシェイクを最後まで完了させずにスキャナ側が RST を返すことで，短時間に多くのポートを効率よく調査していると考えられる．
+
+%--------------------------------------------------
+\subsection*{(11) 手順 (6) において，ケーブル抜線後に観測したパケット}
+
+\subsubsection*{実験結果}
+telnet セッション確立後にホスト B 側のケーブルを抜き，観測用ホスト X でパケットを観測した結果は以下の通りであった．
+\begin{framed}\begin{verbatim}
+3.6(6) host X:
+$ tcpdump
+16:44:05.798366 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], 
+  seq 188:189, ack 442, win 229, options [nop,nop,TS val 913039 ecr 864846], length 1
+16:44:06.614353 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], 
+  seq 188:189, ack 442, win 229, options [nop,nop,TS val 913243 ecr 864846], length 1
+16:44:08.250339 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], 
+  seq 188:189, ack 442, win 229, options [nop,nop,TS val 913652 ecr 864846], length 1
+16:44:09.994324 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item ホスト A（192.168.1.11:32977）からホスト B（192.168.1.12:23）宛の TCP セグメントが，同じシーケンス番号（：188:189）で繰り返し送信されている．
+  \item 一定回数送信された後，B の MAC アドレスを問い合わせる ARP Request が何度も再送されるが，Reply は返ってこない．
+\end{itemize}
+
+\subsubsection*{考察}
+ケーブルを抜いたことで，A から送信されたパケットは物理的に B へ届かず，対応する ACK も返ってこない．TCP は ACK が返ってこないセグメントを再送する仕様のため，同じシーケンス番号を持つセグメントを複数回送信する挙動となる．さらに ARP レベルでも B の MAC アドレス解決を試みているが，物理的に接続されていないため応答が得られない．このことから，TCP の再送制御は L2/L3 が正常に機能していることを前提としており，物理リンク障害時には再送が繰り返されるだけで通信は成立しないことが分かった．
+
+%--------------------------------------------------
+\subsection*{(12) 手順 (8) において，ケーブル復旧後に観測したパケット}
+
+\subsubsection*{実験結果}
+ケーブルを元に戻した後のパケットを観測すると，以下のような挙動が確認できた．
+\begin{framed}\begin{verbatim}
+3.6(8) host X:
+$ tcpdump
+16:51:35.355558 IP 192.168.1.12.5353 > 224.0.0.251.5353: 0*- [0q] 7/0/0 
+  (Cache flush) PTR sample-hostA.local., (Cache flush) A 192.168.1.12, 
+  (Cache flush) PTR sample-hostA.local., (Cache flush) HINFO, 
+  (Cache flush) SRV sample-hostA.local.:9 0 0, (Cache flush) TXT "", 
+  (Cache flush) AAAA fe80::e67f:b2ff:fe13:a725 (314)
+16:51:35.965055 ARP, Request who-has 192.168.1.12 tell 192.168.1.11, length 46
+16:51:35.965101 ARP, Reply 192.168.1.12 is-at aa:bb:cc:77:88:99, length 46
+16:51:35.965227 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], 
+  seq 188:189, ack 442, win 229, options [nop,nop,TS val 1025582 ecr 864846], length 1
+16:51:35.965744 IP 192.168.1.12.23 > 192.168.1.11.32977: Flags [P.], 
+  seq 442:443, ack 189, win 227, options [nop,nop,TS val 998923 ecr 1025582], length 1
+16:51:35.965804 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [P.], 
+  seq 189:205, ack 443, win 229, options [nop,nop,TS val 1025582 ecr 998923], length 16
+16:51:35.967364 IP 192.168.1.12.23 > 192.168.1.11.32977: Flags [P.], 
+  seq 443:491, ack 205, win 227, options [nop,nop,TS val 998923 ecr 1025582], length 48
+16:51:36.005016 IP 192.168.1.11.32977 > 192.168.1.12.23: Flags [.], 
+  ack 491, win 229, options [nop,nop,TS val 1025592 ecr 998923], length 0
+\end{verbatim}\end{framed}
+\begin{itemize}
+  \item B 側でマルチキャスト（IGMP，mDNS）関連のパケットが送信された後，A から B へ再送されていた TCP セグメントに対して，B から ACK が返る．
+  \item その後は通常通りの ACK 付きデータ転送が再開し，telnet セッションが継続できる状態に戻った．
+\end{itemize}
+
+\subsubsection*{考察}
+ケーブルを再接続すると，それまでキューに溜まっていた A からの再送パケットが B に届き，B はそれらに対する ACK を返すことで TCP の再送制御が収束する．この挙動から，TCP は一時的なパケットロスやリンク障害に対しても，ACK が再び届き始めれば通信を継続できることが分かる．ただし，あまりに長時間 ACK が返らない場合には，タイムアウトとしてコネクションが切断される点にも注意が必要である．
+
+%--------------------------------------------------
+\subsection*{(13) 第3回実験を通して得られた知見}
+
+第3回の実験では，TCP のコネクション確立・切断・再送制御といった動作を，\texttt{netstat} の状態遷移とパケットキャプチャの両面から観測することができた．telnet や ftp，daytime など複数のアプリケーションを用いることで，アプリケーションが異なっても TCP の基本的な 3ウェイハンドシェイクや FIN による切断手順は共通であることを確認した．また，\texttt{tcpsyn} や \texttt{tcpfin}，\texttt{portscan} を用いた実験からは，半開きコネクションやポートスキャンの仕組み，さらにはケーブル抜線による再送制御の挙動など，普段は意識しにくい TCP の詳細な動きを理解することができた．
+
+\end{document}

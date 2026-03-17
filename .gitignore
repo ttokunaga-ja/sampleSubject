@@ -1,0 +1,6 @@
+.DS_Store
+
+# LaTeX intermediate files
+*.aux
+*.dvi
+*.log

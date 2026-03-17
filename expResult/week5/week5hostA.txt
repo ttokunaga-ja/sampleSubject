@@ -1,0 +1,69 @@
+5-1(23)
+sampleuser@sample-hostA:~$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.873 ms F=1500  0.860 ms  0.863 ms
+ 2  192.168.1.254 (192.168.1.254)  1.272 ms  1.249 ms  1.206 ms
+ 3  192.168.11.2 (192.168.11.2)  2.446 ms  2.364 ms  2.416 ms
+
+5-2(10)
+sampleuser@sample-hostA:~$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.894 ms F=1500  0.870 ms  0.875 ms
+ 2  192.168.1.254 (192.168.1.254)  1.270 ms  1.199 ms  1.242 ms
+ 3  192.168.11.2 (192.168.11.2)  2.448 ms  2.422 ms  2.410 ms
+
+5-3(3)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+5-3(7)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.59 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.590/1.590/1.590/0.000 ms
+
+5-4(6)
+sampleuser@sample-hostA:~$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.904 ms F=1500  0.877 ms  0.882 ms
+ 2  192.168.1.254 (192.168.1.254)  1.274 ms  1.276 ms  1.251 ms
+ 3  192.168.11.2 (192.168.11.2)  2.224 ms  2.440 ms  2.433 ms
+
+5-4(11)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.54 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.545/1.545/1.545/0.000 ms
+
+5-4(12)
+sampleuser@sample-hostA:~$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.892 ms F=1500  0.868 ms  0.881 ms
+ 2  192.168.2.254 (192.168.2.254)  1.225 ms  1.281 ms  1.240 ms
+ 3  192.168.11.2 (192.168.11.2)  2.446 ms  2.383 ms  2.439 ms
+
+5-4(16)
+sampleuser@sample-hostA:~$ ping -c 1 192.168.11.2
+PING 192.168.11.2 (192.168.11.2) 56(84) bytes of data.
+64 bytes from 192.168.11.2: icmp_seq=1 ttl=62 time=1.14 ms
+
+--- 192.168.11.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.144/1.144/1.144/0.000 ms
+
+5-4(17)
+sampleuser@sample-hostA:~$ traceroute --mtu 192.168.11.2
+traceroute to 192.168.11.2 (192.168.11.2), 30 hops max, 65000 byte packets
+ 1  192.168.10.1 (192.168.10.1)  0.888 ms F=1500  0.882 ms  0.823 ms
+ 2  192.168.1.254 (192.168.1.254)  1.299 ms  1.182 ms  1.298 ms
+ 3  192.168.11.2 (192.168.11.2)  2.406 ms  2.451 ms  2.336 ms
+
