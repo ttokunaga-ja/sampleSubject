@@ -1,6 +1,6 @@
 # 公開監査レポート
 
-対象: `saExperiment2`  
+対象: `SampleLecture`
 監査日: 2026-03-17
 
 ## 1. 個人情報

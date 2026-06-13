@@ -1,6 +1,6 @@
 # resume (sanitized)
 
-この公開版では、元の Sample Lecxture 資料由来ファイル（Markdown/PDF）を著作権配慮のため削除しています。
+この公開版では、元の SampleLecture 資料由来ファイル（Markdown/PDF）を著作権配慮のため削除しています。
 
 元の構成再現のため、以下のダミー資料を配置しています。
 - sample-document-exp.md
